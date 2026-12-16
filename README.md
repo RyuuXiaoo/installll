@@ -1,6 +1,6 @@
 # XS-Pedia Comic Theme for Pterodactyl
 
-Tema Pterodactyl bergaya komik dengan palet biru, kuning, oranye, latar dotted/halftone, outline gelap, serta bayangan tebal pada tombol dan kartu.
+Tema Pterodactyl bergaya komik dengan palet biru, kuning, oranye, latar dotted/halftone, outline gelap, serta bayangan tebal pada tombol dan kartu. Versi 1.1.0 merapikan jarak sidebar AdminLTE, memperbaiki ukuran sidebar di HP, mencegah tombol dashboard terpotong, dan memberi kartu server client tampilan komik baru.
 
 ## Target versi
 
@@ -78,3 +78,12 @@ Tema ini hanya mengubah tampilan. Tidak mengubah fitur, permission, sistem auten
     ├── theme.json
     └── tokens.css
 ```
+
+
+## Perubahan versi 1.1.0
+
+- Lebar sidebar admin dibuat konsisten (250px desktop, maksimum 280px di HP).
+- Menu admin mendapat jarak antar-item dan padding kategori yang lebih lega.
+- Konten admin, tombol dashboard, dan grid kolom dibuat lebih fleksibel agar tidak saling menimpa atau memotong teks.
+- Kartu server client (`/server/...`) mendapat border komik, aksen warna, shadow offset, serta state hover/focus yang lebih jelas.
+- Installer memperbarui query versi CSS pada marker yang sudah terpasang agar browser tidak memakai cache tema lama.

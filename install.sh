@@ -3,7 +3,7 @@ set -Eeuo pipefail
 
 THEME_NAME="XS-Pedia Comic"
 THEME_ID="xs-pedia-comic"
-THEME_VERSION="1.0.0"
+THEME_VERSION="1.1.0"
 RAW_BASE="${RAW_BASE:-https://raw.githubusercontent.com/RyuuXiaoo/installll/refs/heads/main}"
 
 say()  { printf '\033[1;36m[XS-PEDIA]\033[0m %s\n' "$*"; }
@@ -91,12 +91,29 @@ for raw_path in sys.argv[1:3]:
     path = pathlib.Path(raw_path)
     content = path.read_text(encoding='utf-8')
     if 'XS-PEDIA COMIC THEME START' in content:
-        print(f'[skip] Theme link sudah ada: {path}')
+        # Update the cache-busting version in an existing marker block.
+        start = content.find('XS-PEDIA COMIC THEME START')
+        end = content.find('XS-PEDIA COMIC THEME END', start)
+        if end != -1:
+            block = content[start:end]
+            updated_block = re.sub(r'(\?v=)[^\"\']+', rf'\g<1>{version}', block)
+            if updated_block != block:
+                content = content[:start] + updated_block + content[end:]
+                path.write_text(content, encoding='utf-8')
+                print(f'[updated] Theme cache version: {path}')
+            else:
+                print(f'[skip] Theme link sudah terbaru: {path}')
+        else:
+            print(f'[warn] Marker theme tidak lengkap: {path}')
         continue
     match = re.search(r'</head\s*>', content, flags=re.IGNORECASE)
     if not match:
         raise SystemExit(f'[error] Tag </head> tidak ditemukan pada {path}; file tidak diubah.')
-    content = content[:match.start()] + snippet + '\n    ' + content[match.start():]
+    prefix = content[:match.start()]
+    suffix = content[match.start():]
+    if prefix and not prefix.endswith(('\n', '\r')):
+        prefix += '\n'
+    content = prefix + snippet + '\n    ' + suffix
     path.write_text(content, encoding='utf-8')
     print(f'[patched] {path}')
 PY

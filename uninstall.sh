@@ -41,9 +41,8 @@ elif [[ "$METHOD" == "v1" ]]; then
       "$PANEL_DIR/resources/views/layouts/admin.blade.php" <<'PY'
 import pathlib, re, sys
 pattern = re.compile(
-    r'^[ \t]*<!-- XS-PEDIA COMIC THEME START -->\s*\n'
-    r'.*?^[ \t]*<!-- XS-PEDIA COMIC THEME END -->[ \t]*\n?',
-    flags=re.MULTILINE | re.DOTALL,
+    r'<!-- XS-PEDIA COMIC THEME START -->.*?<!-- XS-PEDIA COMIC THEME END -->[ \t]*\r?\n?',
+    flags=re.DOTALL,
 )
 for raw_path in sys.argv[1:]:
     path = pathlib.Path(raw_path)
