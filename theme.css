@@ -2415,11 +2415,96 @@ body.xpc-files-page #app [class*="fileRow"] [class*="details"] {
 }
 
 
+
 /* =========================================================================
-   XS-PEDIA COMIC v1.4.9 — 3D NAVBAR & SERVER TAB BUTTONS
+   XS-PEDIA COMIC v1.5.0 — FULL 3D COMIC UI ACROSS ALL SERVER TABS & PAGES
+   (Console, Files, Databases, Schedules, Users, Backups, Network, Startup,
+    Settings, Activity + SubNavigation Strip + Popups/Modals)
    ========================================================================= */
 
-/* 1. Tombol Ikon Pojok Kanan Topbar (Search, Server List, Account, Logout) */
+/* 1. BARISAN TAB MENU SERVER (Console -> Files -> ... -> Activity + External Icon) */
+body:not(.skin-blue) #app div[class*="SubNavigation"],
+body:not(.skin-blue) #app nav[class*="SubNavigation"] {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(235, 244, 255, 0.96) 100%) !important;
+    background-image: radial-gradient(circle, rgba(40, 100, 232, 0.14) 1.3px, transparent 1.7px) !important;
+    background-size: 16px 16px !important;
+    border-bottom: 3.5px solid #101b2a !important;
+    box-shadow: 0 5px 0 rgba(16, 27, 42, 0.25) !important;
+}
+
+body:not(.skin-blue) #app div[class*="SubNavigation"] > div,
+body:not(.skin-blue) #app nav[class*="SubNavigation"] > div {
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    padding: 10px 14px !important;
+    overflow-x: auto !important;
+}
+
+body:not(.skin-blue) #app div[class*="SubNavigation"] a,
+body:not(.skin-blue) #app nav[class*="SubNavigation"] a {
+    position: relative !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 6px !important;
+    height: 38px !important;
+    min-height: 38px !important;
+    padding: 0 15px !important;
+    margin: 2px 0 6px !important;
+    color: #101b2a !important;
+    font-weight: 900 !important;
+    font-size: 13px !important;
+    letter-spacing: 0.02em !important;
+    text-decoration: none !important;
+    white-space: nowrap !important;
+    background: linear-gradient(180deg, #ffffff 0%, #e4edf8 100%) !important;
+    border: 2.5px solid #101b2a !important;
+    border-bottom-width: 2.5px !important;
+    border-radius: 12px !important;
+    box-shadow:
+        0 5px 0 #101b2a,
+        0 7px 11px rgba(10, 20, 35, 0.24),
+        inset 0 2px 0 #ffffff,
+        inset 0 -2px 0 rgba(16, 27, 42, 0.12) !important;
+    transform: translateY(-2px) !important;
+    transition: transform 0.12s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.12s ease, background 0.12s ease !important;
+}
+
+body:not(.skin-blue) #app div[class*="SubNavigation"] a:hover,
+body:not(.skin-blue) #app nav[class*="SubNavigation"] a:hover {
+    color: #101b2a !important;
+    background: linear-gradient(180deg, #fff6bd 0%, #ffd83b 100%) !important;
+    transform: translateY(-3px) !important;
+    box-shadow:
+        0 6px 0 #101b2a,
+        0 9px 14px rgba(10, 20, 35, 0.3),
+        inset 0 2px 0 rgba(255, 255, 255, 0.85) !important;
+}
+
+body:not(.skin-blue) #app div[class*="SubNavigation"] a.active,
+body:not(.skin-blue) #app div[class*="SubNavigation"] a[aria-current="page"],
+body:not(.skin-blue) #app nav[class*="SubNavigation"] a.active,
+body:not(.skin-blue) #app nav[class*="SubNavigation"] a[aria-current="page"] {
+    color: #ffffff !important;
+    text-shadow: 1.5px 1.5px 0 #101b2a !important;
+    background: linear-gradient(180deg, rgba(255,255,255,0.28) 0%, rgba(255,255,255,0) 50%), var(--xpc-accent-gradient) !important;
+    border-color: #101b2a !important;
+    box-shadow:
+        0 5px 0 #0b1420,
+        0 7px 12px rgba(10, 20, 35, 0.32),
+        inset 0 2px 1px rgba(255, 255, 255, 0.5) !important;
+}
+
+body:not(.skin-blue) #app div[class*="SubNavigation"] a:active,
+body:not(.skin-blue) #app nav[class*="SubNavigation"] a:active {
+    transform: translateY(2px) !important;
+    box-shadow:
+        0 1px 0 #101b2a,
+        inset 0 2px 3px rgba(10, 20, 35, 0.38) !important;
+}
+
+/* 2. TOMBOL IKON POJOK KANAN TOPBAR (Layers, Gear, Theme/Account, Logout) */
 body:not(.skin-blue) .xpc-comic-topbar a:not(.font-header):not(.xpc-brand-link),
 body:not(.skin-blue) .xpc-comic-topbar button {
     position: relative !important;
@@ -2448,7 +2533,6 @@ body:not(.skin-blue) .xpc-comic-topbar button:hover {
         0 5px 0 #0d1624,
         0 8px 14px rgba(0, 0, 0, 0.4),
         inset 0 2px 1px rgba(255, 255, 255, 0.7) !important;
-    filter: brightness(1.04) !important;
 }
 
 body:not(.skin-blue) .xpc-comic-topbar a:not(.font-header):not(.xpc-brand-link):active,
@@ -2456,111 +2540,250 @@ body:not(.skin-blue) .xpc-comic-topbar button:active {
     transform: translateY(2px) !important;
     box-shadow:
         0 1px 0 #0d1624,
-        0 2px 4px rgba(0, 0, 0, 0.3),
         inset 0 2px 3px rgba(10, 20, 35, 0.45) !important;
 }
 
-body:not(.skin-blue) .xpc-comic-topbar a[aria-current="page"]:not(.font-header):not(.xpc-brand-link),
-body:not(.skin-blue) .xpc-comic-topbar a.active:not(.font-header):not(.xpc-brand-link) {
-    color: #101b2a !important;
-    background: linear-gradient(180deg, #fff5b8 0%, #ffd02f 100%) !important;
-}
-
-/* 2. Tombol Menu Server Drawer Trigger (Hamburger Menu di Kiri Atas Server) */
-body:not(.skin-blue) .xpc-server-menu-trigger {
-    border: 2.5px solid #101b2a !important;
-    border-radius: 12px !important;
-    background: linear-gradient(180deg, rgba(255,255,255,0.28) 0%, rgba(255,255,255,0) 48%), var(--xpc-accent-gradient) !important;
-    box-shadow:
-        0 4px 0 #0d1624,
-        0 6px 10px rgba(0, 0, 0, 0.28),
-        inset 0 2px 1px rgba(255, 255, 255, 0.45),
-        inset 0 -2px 2px rgba(10, 20, 35, 0.35) !important;
-    transform: translateY(-2px) !important;
-    transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease !important;
-}
-
-body:not(.skin-blue) .xpc-server-menu-trigger:hover {
-    transform: translateY(-3px) !important;
-    box-shadow:
-        0 5px 0 #0d1624,
-        0 8px 14px rgba(0, 0, 0, 0.34),
-        inset 0 2px 1px rgba(255, 255, 255, 0.6) !important;
-    filter: brightness(1.05) !important;
-}
-
-body:not(.skin-blue) .xpc-server-menu-trigger:active {
-    transform: translateY(2px) !important;
-    box-shadow:
-        0 1px 0 #0d1624,
-        inset 0 2px 3px rgba(10, 20, 35, 0.45) !important;
-}
-
-/* 3. Barisan Tab Menu Server Bawaan (Console, Files, Databases, Schedules, dst.) */
-body:not(.skin-blue) #app div[class*="SubNavigation"] > div,
-body:not(.skin-blue) #app nav[class*="SubNavigation"] > div {
-    display: flex !important;
-    align-items: center !important;
-    gap: 8px !important;
-    padding: 8px 12px !important;
-    overflow-x: auto !important;
-}
-
-body:not(.skin-blue) #app div[class*="SubNavigation"] a,
-body:not(.skin-blue) #app nav[class*="SubNavigation"] a {
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    height: 36px !important;
-    padding: 0 14px !important;
-    margin: 2px 0 5px !important;
+/* 3. SEMUA PANEL CARD DI DALAM HALAMAN SERVER
+   (Settings: SFTP Details, Debug Information, Change Server Details, Reinstall Server;
+    Startup: Startup Command, Docker Image, Variables;
+    Network: Allocations; Databases; Schedules; Users; Backups; Activity) */
+body:not(.skin-blue).xpc-server-page #app .bg-neutral-700,
+body:not(.skin-blue).xpc-server-page #app .bg-neutral-800,
+body:not(.skin-blue).xpc-server-page #app .bg-neutral-900,
+body:not(.skin-blue).xpc-server-page #app .bg-gray-700,
+body:not(.skin-blue).xpc-server-page #app .bg-gray-800,
+body:not(.skin-blue).xpc-server-page #app .bg-gray-900,
+body:not(.skin-blue).xpc-server-page #app [class*="TitledGreyBox"],
+body:not(.skin-blue).xpc-server-page #app [class*="GreyRowBox"] {
     color: #152338 !important;
+    background-color: rgba(255, 255, 255, 0.97) !important;
+    background-image:
+        radial-gradient(circle, rgba(40, 100, 232, 0.13) 1.35px, transparent 1.7px),
+        linear-gradient(180deg, #ffffff 0%, #f1f7ff 100%) !important;
+    background-size: 16px 16px, auto !important;
+    border: 3px solid #101b2a !important;
+    border-radius: 18px !important;
+    box-shadow:
+        0 6px 0 #101b2a,
+        0 10px 18px rgba(10, 20, 35, 0.22) !important;
+}
+
+/* Header Card (misalnya bar gelap "SFTP DETAILS", "DEBUG INFORMATION", "CHANGE SERVER DETAILS") */
+body:not(.skin-blue).xpc-server-page #app [class*="TitledGreyBox"] > div:first-child,
+body:not(.skin-blue).xpc-server-page #app .bg-neutral-900.border-b,
+body:not(.skin-blue).xpc-server-page #app .bg-gray-900.border-b,
+body:not(.skin-blue).xpc-server-page #app div[class*="border-b"][class*="bg-neutral-900"],
+body:not(.skin-blue).xpc-server-page #app div[class*="border-b"][class*="bg-gray-900"] {
+    color: #ffffff !important;
+    background: linear-gradient(180deg, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0) 55%), var(--xpc-accent-gradient) !important;
+    border-bottom: 3px solid #101b2a !important;
+    border-radius: 14px 14px 0 0 !important;
+    text-shadow: 1.5px 1.5px 0 #101b2a !important;
+}
+
+body:not(.skin-blue).xpc-server-page #app [class*="TitledGreyBox"] > div:first-child p,
+body:not(.skin-blue).xpc-server-page #app [class*="TitledGreyBox"] > div:first-child span,
+body:not(.skin-blue).xpc-server-page #app .bg-neutral-900.border-b p,
+body:not(.skin-blue).xpc-server-page #app .bg-gray-900.border-b p {
+    color: #ffffff !important;
     font-weight: 900 !important;
-    font-size: 13px !important;
-    letter-spacing: 0.02em !important;
-    text-decoration: none !important;
-    white-space: nowrap !important;
-    background: linear-gradient(180deg, #ffffff 0%, #e6eef8 100%) !important;
+    letter-spacing: 0.04em !important;
+    text-shadow: 1.5px 1.5px 0 #101b2a !important;
+}
+
+/* Teks di dalam body card agar tetap tajam dan jelas terbaca di atas kertas komik putih */
+body:not(.skin-blue).xpc-server-page #app .bg-neutral-700 p,
+body:not(.skin-blue).xpc-server-page #app .bg-neutral-800 p,
+body:not(.skin-blue).xpc-server-page #app .bg-gray-700 p,
+body:not(.skin-blue).xpc-server-page #app .bg-gray-800 p,
+body:not(.skin-blue).xpc-server-page #app [class*="GreyRowBox"] p,
+body:not(.skin-blue).xpc-server-page #app [class*="TitledGreyBox"] > div:last-child p,
+body:not(.skin-blue).xpc-server-page #app [class*="TitledGreyBox"] > div:last-child label,
+body:not(.skin-blue).xpc-server-page #app [class*="TitledGreyBox"] > div:last-child span {
+    color: #152338 !important;
+}
+
+/* Blok Kode / Server ID / Badge NODE di halaman Settings & Startup */
+body:not(.skin-blue).xpc-server-page #app code,
+body:not(.skin-blue).xpc-server-page #app pre {
+    color: #ffda3d !important;
+    background: #132236 !important;
     border: 2.5px solid #101b2a !important;
-    border-bottom-width: 2.5px !important;
     border-radius: 11px !important;
+    box-shadow: 0 3px 0 #09111c !important;
+    font-weight: 800 !important;
+}
+
+/* 4. SEMUA TOMBOL AKSI DI SELURUH TAB SERVER JADI KOMIK 3D TIMBUL
+   (Start, Restart, Stop, Create Directory, Upload, New File, Launch SFTP,
+    Create Database, Create Schedule, New User, Create Backup, Create Allocation, dst.) */
+body:not(.skin-blue).xpc-server-page #app button:not(.xpc-server-menu-trigger):not(.xpc-server-drawer-close),
+body:not(.skin-blue).xpc-server-page #app a[role="button"],
+body:not(.skin-blue).xpc-server-page #app .xpc-native-upload-control {
+    position: relative !important;
+    border: 2.5px solid #101b2a !important;
+    border-radius: 13px !important;
+    font-weight: 900 !important;
     box-shadow:
         0 4px 0 #101b2a,
-        0 5px 8px rgba(12, 22, 36, 0.22),
+        0 6px 10px rgba(10, 20, 35, 0.24),
+        inset 0 2px 1px rgba(255, 255, 255, 0.38),
+        inset 0 -2px 2px rgba(10, 20, 35, 0.25) !important;
+    transform: translateY(-2px) !important;
+    transition: transform 0.12s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.12s ease, filter 0.12s ease !important;
+}
+
+/* Tombol netral / sekunder (mis. Create Directory, Launch SFTP) */
+body:not(.skin-blue).xpc-server-page #app button:not([type="submit"]):not([class*="bg-red"]):not([class*="bg-green"]):not([class*="bg-emerald"]):not([class*="bg-yellow"]):not([class*="bg-amber"]):not([class*="bg-blue"]):not([class*="bg-primary"]):not(.xpc-native-upload-control):not(.xpc-btn-accent) {
+    color: #152338 !important;
+    background: linear-gradient(180deg, #ffffff 0%, #e1ebf7 100%) !important;
+    text-shadow: none !important;
+}
+
+/* Tombol utama / Upload / Submit */
+body:not(.skin-blue).xpc-server-page #app button[type="submit"],
+body:not(.skin-blue).xpc-server-page #app .xpc-native-upload-control,
+body:not(.skin-blue).xpc-server-page #app .xpc-btn-accent,
+body:not(.skin-blue).xpc-server-page #app button[class*="bg-primary"],
+body:not(.skin-blue).xpc-server-page #app button[class*="bg-blue"] {
+    color: #ffffff !important;
+    text-shadow: 1.5px 1.5px 0 #101b2a !important;
+    background: linear-gradient(180deg, rgba(255,255,255,0.26) 0%, rgba(255,255,255,0) 50%), var(--xpc-accent-gradient) !important;
+}
+
+/* Tombol hijau (Start / Save) */
+body:not(.skin-blue).xpc-server-page #app button[class*="bg-green"],
+body:not(.skin-blue).xpc-server-page #app button[class*="bg-emerald"] {
+    color: #ffffff !important;
+    text-shadow: 1.5px 1.5px 0 #101b2a !important;
+    background: linear-gradient(180deg, #34d399 0%, #10b981 55%, #059669 100%) !important;
+}
+
+/* Tombol kuning / oranye (Restart / Warning) */
+body:not(.skin-blue).xpc-server-page #app button[class*="bg-yellow"],
+body:not(.skin-blue).xpc-server-page #app button[class*="bg-amber"] {
+    color: #101b2a !important;
+    text-shadow: none !important;
+    background: linear-gradient(180deg, #fef08a 0%, #facc15 60%, #eab308 100%) !important;
+}
+
+/* Tombol merah (Stop / Kill / Delete / Reinstall) */
+body:not(.skin-blue).xpc-server-page #app button[class*="bg-red"] {
+    color: #ffffff !important;
+    text-shadow: 1.5px 1.5px 0 #101b2a !important;
+    background: linear-gradient(180deg, #fb7185 0%, #e11d48 60%, #be123c 100%) !important;
+}
+
+body:not(.skin-blue).xpc-server-page #app button:not(.xpc-server-menu-trigger):not(.xpc-server-drawer-close):hover,
+body:not(.skin-blue).xpc-server-page #app a[role="button"]:hover,
+body:not(.skin-blue).xpc-server-page #app .xpc-native-upload-control:hover {
+    transform: translateY(-3px) !important;
+    box-shadow:
+        0 5px 0 #101b2a,
+        0 8px 14px rgba(10, 20, 35, 0.3),
+        inset 0 2px 1px rgba(255, 255, 255, 0.5) !important;
+    filter: brightness(1.04) !important;
+}
+
+body:not(.skin-blue).xpc-server-page #app button:not(.xpc-server-menu-trigger):not(.xpc-server-drawer-close):active,
+body:not(.skin-blue).xpc-server-page #app a[role="button"]:active,
+body:not(.skin-blue).xpc-server-page #app .xpc-native-upload-control:active {
+    transform: translateY(2px) !important;
+    box-shadow:
+        0 1px 0 #101b2a,
+        inset 0 2px 3px rgba(10, 20, 35, 0.38) !important;
+}
+
+/* 5. INPUT FORM DI DALAM HALAMAN SERVER (Server Address, Username, Server Name, Command Input) */
+body:not(.skin-blue).xpc-server-page #app input:not([type="checkbox"]):not([type="radio"]),
+body:not(.skin-blue).xpc-server-page #app select,
+body:not(.skin-blue).xpc-server-page #app textarea {
+    color: #101b2a !important;
+    font-weight: 800 !important;
+    background: linear-gradient(180deg, #f8fbff 0%, #ffffff 100%) !important;
+    border: 2.5px solid #101b2a !important;
+    border-radius: 13px !important;
+    box-shadow:
+        0 4px 0 #101b2a,
+        inset 0 2px 4px rgba(16, 27, 42, 0.08) !important;
+}
+
+/* 6. DAFTAR FILE & FOLDER DI TAB FILES (3D COMIC CARDS) */
+body.xpc-files-page #app .xpc-file-list-panel,
+body.xpc-files-page #app div:has(> .xpc-file-row + .xpc-file-row),
+body.xpc-files-page #app div:has(> [class*="file_row"] + [class*="file_row"]),
+body.xpc-files-page #app div:has(> [class*="file-row"] + [class*="file-row"]),
+body.xpc-files-page #app div:has(> [class*="fileRow"] + [class*="fileRow"]) {
+    background-color: rgba(244, 249, 255, 0.96) !important;
+    border: 3.5px solid #101b2a !important;
+    border-radius: 22px !important;
+    box-shadow:
+        0 7px 0 #101b2a,
+        0 12px 24px rgba(8, 20, 36, 0.25) !important;
+}
+
+body.xpc-files-page #app .xpc-file-row,
+body.xpc-files-page #app [class*="file_row"],
+body.xpc-files-page #app [class*="file-row"],
+body.xpc-files-page #app [class*="fileRow"] {
+    background: linear-gradient(180deg, #ffffff 0%, #eef5ff 100%) !important;
+    border: 2.5px solid #101b2a !important;
+    border-radius: 14px !important;
+    box-shadow:
+        0 4px 0 #101b2a,
+        0 5px 8px rgba(16, 27, 42, 0.16),
         inset 0 2px 0 #ffffff !important;
     transform: translateY(-1px) !important;
     transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease !important;
 }
 
-body:not(.skin-blue) #app div[class*="SubNavigation"] a:hover,
-body:not(.skin-blue) #app nav[class*="SubNavigation"] a:hover {
-    color: #101b2a !important;
-    background: linear-gradient(180deg, #fff5b8 0%, #ffd83b 100%) !important;
+body.xpc-files-page #app .xpc-file-row:hover,
+body.xpc-files-page #app [class*="file_row"]:hover,
+body.xpc-files-page #app [class*="file-row"]:hover,
+body.xpc-files-page #app [class*="fileRow"]:hover {
+    background: linear-gradient(180deg, #fff8cc 0%, #ffe875 100%) !important;
     transform: translateY(-2px) !important;
     box-shadow:
         0 5px 0 #101b2a,
-        0 7px 12px rgba(12, 22, 36, 0.28),
-        inset 0 2px 0 rgba(255, 255, 255, 0.8) !important;
+        0 7px 12px rgba(16, 27, 42, 0.22),
+        inset 0 2px 0 rgba(255, 255, 255, 0.85) !important;
 }
 
-body:not(.skin-blue) #app div[class*="SubNavigation"] a.active,
-body:not(.skin-blue) #app div[class*="SubNavigation"] a[aria-current="page"],
-body:not(.skin-blue) #app nav[class*="SubNavigation"] a.active,
-body:not(.skin-blue) #app nav[class*="SubNavigation"] a[aria-current="page"] {
-    color: #ffffff !important;
-    text-shadow: 1px 1px 0 #101b2a !important;
-    background: linear-gradient(180deg, rgba(255,255,255,0.25) 0%, rgba(255,255,255,0) 50%), var(--xpc-accent-gradient) !important;
-    border-color: #101b2a !important;
-    box-shadow:
-        0 4px 0 #0b1420,
-        0 6px 10px rgba(12, 22, 36, 0.3),
-        inset 0 2px 1px rgba(255, 255, 255, 0.45) !important;
-}
-
-body:not(.skin-blue) #app div[class*="SubNavigation"] a:active,
-body:not(.skin-blue) #app nav[class*="SubNavigation"] a:active {
+body.xpc-files-page #app .xpc-file-row:active,
+body.xpc-files-page #app [class*="file_row"]:active,
+body.xpc-files-page #app [class*="file-row"]:active,
+body.xpc-files-page #app [class*="fileRow"]:active {
     transform: translateY(2px) !important;
+    box-shadow: 0 1px 0 #101b2a !important;
+}
+
+/* Breadcrumb / home / container / jadi pil 3D timbul */
+body:not(.skin-blue).xpc-files-page #app .xpc-file-breadcrumb {
+    background: linear-gradient(180deg, #ffffff 0%, #e6effa 100%) !important;
+    border: 2.5px solid #101b2a !important;
+    border-radius: 13px !important;
     box-shadow:
-        0 1px 0 #101b2a,
-        inset 0 2px 3px rgba(12, 22, 36, 0.35) !important;
+        0 4px 0 #101b2a,
+        inset 0 2px 0 #ffffff !important;
+}
+
+/* 7. KARTU STATISTIK & GRAFIK DI TAB CONSOLE (Address, Uptime, CPU, Memory, Disk, Network) */
+body:not(.skin-blue).xpc-server-page #app .xpc-metric-card,
+body:not(.skin-blue).xpc-server-page #app .xpc-chart-card {
+    background: linear-gradient(180deg, #ffffff 0%, #eef6ff 100%) !important;
+    border: 3px solid #101b2a !important;
+    border-left: 7px solid var(--xpc-blue) !important;
+    border-radius: 16px !important;
+    box-shadow:
+        0 5px 0 #101b2a,
+        0 8px 14px rgba(10, 20, 35, 0.2),
+        inset 0 2px 0 #ffffff !important;
+}
+
+body:not(.skin-blue).xpc-server-page #app .xpc-console-frame {
+    border: 3.5px solid #101b2a !important;
+    border-radius: 16px !important;
+    box-shadow:
+        0 6px 0 #101b2a,
+        0 10px 20px rgba(0, 0, 0, 0.35) !important;
 }
