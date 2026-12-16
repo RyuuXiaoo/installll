@@ -2789,68 +2789,105 @@ body:not(.skin-blue).xpc-server-page #app .xpc-console-frame {
 }
 
 /* =========================================================================
-   XS-PEDIA COMIC v1.5.2 — FIX MENYELURUH:
-   1. Seluruh Baris File & Folder di Tab Files (bukan sebagian saja) jadi 3D Komik
-   2. Tombol "New File" Biru 3D Timbul + Teks Putih Kontras
-   3. Tombol Power "Start" (Hijau), "Restart" (Kuning), "Stop" (Merah) 3D Timbul
-   4. Admin Panel (body.skin-blue) Full 3D Komik Stabil
+   XS-PEDIA COMIC v1.5.3 — REFINEMENT DETAIL SESUAI SCREENSHOT TERBARU:
+   1. Ukuran kotak 3D file/folder lebih ringkas & proporsional (tidak kebesaran),
+      dengan jarak antar kartu yang lega (tidak dempet).
+   2. Semua item file & folder (termasuk .npm, Auto order, function, node_modules,
+      options, session, index.js, main.js) konsisten 3D komik.
+   3. Isi teks / kode di dalam file editor (CodeMirror / Monaco / lines / pre)
+      TIDAK dijadikan kotak 3D (biarkan bersih/rata).
+   4. Tombol: Start = BIRU, Restart = ABU-ABU, Stop = MERAH, New File = BIRU.
    ========================================================================= */
 
-/* 1. SELURUH ITEM FILE & FOLDER DI TAB FILES JADI KARTU 3D KOMIK TIMBUL */
+/* 1. RESET AGAR BARIS/TEKS DI DALAM FILE EDITOR TIDAK JADI KOTAK 3D */
+body:not(.skin-blue) #app .CodeMirror-line,
+body:not(.skin-blue) #app .CodeMirror-lines > div > pre,
+body:not(.skin-blue) #app .view-line,
+body:not(.skin-blue) #app .monaco-editor .view-lines > div,
+body:not(.skin-blue) #app [class*="CodeMirror"] pre {
+    background: transparent !important;
+    background-image: none !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    transform: none !important;
+    min-height: 0 !important;
+}
+
+/* Container editor file tetap rapi tanpa membungkus tiap baris kode jadi kotak 3D */
+body:not(.skin-blue) #app .CodeMirror,
+body:not(.skin-blue) #app .monaco-editor {
+    border: 3px solid #101b2a !important;
+    border-radius: 14px !important;
+    box-shadow: 0 5px 0 #101b2a !important;
+    overflow: hidden !important;
+}
+
+/* 2. KOTAK 3D FILE & FOLDER LEBIH KECIL / RINGKAS + JARAK LEGA (TIDAK DEMPET) */
 body:not(.skin-blue).xpc-files-page #app .xpc-file-list-panel,
 body:not(.skin-blue).xpc-files-page #app div:has(> .xpc-file-row),
 body:not(.skin-blue).xpc-files-page #app div:has(> [class*="file_row"]),
 body:not(.skin-blue).xpc-files-page #app div:has(> [class*="file-row"]),
-body:not(.skin-blue).xpc-files-page #app div:has(> [class*="fileRow"]),
-body:not(.skin-blue).xpc-files-page #app div:has(> a[href*="/files/edit"]) {
-    background: linear-gradient(180deg, rgba(247, 251, 255, 0.96) 0%, rgba(227, 240, 255, 0.96) 100%) !important;
-    border: 3px solid #101b2a !important;
-    border-radius: 20px !important;
-    padding: 12px !important;
+body:not(.skin-blue).xpc-files-page #app div:has(> [class*="fileRow"]) {
+    background: linear-gradient(180deg, rgba(247, 251, 255, 0.94) 0%, rgba(229, 241, 255, 0.94) 100%) !important;
+    border: 2.5px solid #101b2a !important;
+    border-radius: 16px !important;
+    padding: 12px 10px !important;
+    margin-top: 14px !important;
+    margin-bottom: 18px !important;
     box-shadow:
-        0 6px 0 #101b2a,
-        0 10px 20px rgba(10, 20, 35, 0.24) !important;
+        0 4px 0 #101b2a,
+        0 7px 14px rgba(10, 20, 35, 0.18) !important;
 }
 
-/* Target semua variasi baris file/folder di Pterodactyl (termasuk .npm, Auto order, function, node_modules, options, session, dll.) */
+/* Setiap baris file/folder dibuat lebih compact (tinggi ~48px) & berjarak 12px */
 body:not(.skin-blue).xpc-files-page #app .xpc-file-row,
 body:not(.skin-blue).xpc-files-page #app [class*="file_row"],
 body:not(.skin-blue).xpc-files-page #app [class*="file-row"],
 body:not(.skin-blue).xpc-files-page #app [class*="fileRow"],
-body:not(.skin-blue).xpc-files-page #app [class*="GreyRowBox"]:has(a[href*="/files/edit"]),
-body:not(.skin-blue).xpc-files-page #app [class*="GreyRowBox"]:has(svg),
-body:not(.skin-blue).xpc-files-page #app .xpc-file-list-panel > div,
+body:not(.skin-blue).xpc-files-page #app .xpc-file-list-panel > div:not(:has(.CodeMirror)):not(:has(.monaco-editor)),
 body:not(.skin-blue).xpc-files-page #app .xpc-file-list-panel > a {
     box-sizing: border-box !important;
     display: flex !important;
     align-items: center !important;
-    min-height: 60px !important;
-    margin: 0 0 10px !important;
-    padding: 6px 10px !important;
+    min-height: 48px !important;
+    height: auto !important;
+    margin-top: 0 !important;
+    margin-bottom: 12px !important;
+    padding: 5px 10px !important;
     opacity: 1 !important;
     visibility: visible !important;
     color: #101b2a !important;
-    background: linear-gradient(180deg, #ffffff 0%, #eaf3ff 100%) !important;
+    background: linear-gradient(180deg, #ffffff 0%, #ebf3ff 100%) !important;
     background-image:
-        radial-gradient(circle, rgba(40, 100, 232, 0.12) 1.25px, transparent 1.65px),
-        linear-gradient(180deg, #ffffff 0%, #eaf3ff 100%) !important;
+        radial-gradient(circle, rgba(40, 100, 232, 0.11) 1.1px, transparent 1.5px),
+        linear-gradient(180deg, #ffffff 0%, #ebf3ff 100%) !important;
     background-size: 16px 16px, auto !important;
-    border: 2.5px solid #101b2a !important;
-    border-radius: 14px !important;
+    border: 2px solid #101b2a !important;
+    border-radius: 11px !important;
     box-shadow:
-        0 4px 0 #101b2a,
-        0 6px 10px rgba(10, 20, 35, 0.18),
-        inset 0 2px 0 #ffffff !important;
+        0 3px 0 #101b2a,
+        0 4px 7px rgba(10, 20, 35, 0.15),
+        inset 0 1.5px 0 #ffffff !important;
     transform: translateY(-1px) !important;
-    transition: transform 0.12s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.12s ease, background 0.12s ease !important;
+    transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease !important;
 }
 
-/* Samakan kontras warna teks dan ikon untuk semua baris file & folder */
+body:not(.skin-blue).xpc-files-page #app .xpc-file-row:last-child,
+body:not(.skin-blue).xpc-files-page #app [class*="file_row"]:last-child,
+body:not(.skin-blue).xpc-files-page #app [class*="file-row"]:last-child,
+body:not(.skin-blue).xpc-files-page #app [class*="fileRow"]:last-child {
+    margin-bottom: 0 !important;
+}
+
+/* Teks & ikon pada baris file/folder tetap jelas */
 body:not(.skin-blue).xpc-files-page #app .xpc-file-row *,
 body:not(.skin-blue).xpc-files-page #app [class*="file_row"] *,
 body:not(.skin-blue).xpc-files-page #app [class*="file-row"] *,
 body:not(.skin-blue).xpc-files-page #app [class*="fileRow"] *,
-body:not(.skin-blue).xpc-files-page #app .xpc-file-list-panel > div *,
+body:not(.skin-blue).xpc-files-page #app .xpc-file-list-panel > div:not(:has(.CodeMirror)) *,
 body:not(.skin-blue).xpc-files-page #app .xpc-file-list-panel > a * {
     color: #101b2a !important;
     opacity: 1 !important;
@@ -2861,7 +2898,7 @@ body:not(.skin-blue).xpc-files-page #app .xpc-file-row svg,
 body:not(.skin-blue).xpc-files-page #app [class*="file_row"] svg,
 body:not(.skin-blue).xpc-files-page #app [class*="file-row"] svg,
 body:not(.skin-blue).xpc-files-page #app [class*="fileRow"] svg,
-body:not(.skin-blue).xpc-files-page #app .xpc-file-list-panel > div svg,
+body:not(.skin-blue).xpc-files-page #app .xpc-file-list-panel > div:not(:has(.CodeMirror)) svg,
 body:not(.skin-blue).xpc-files-page #app .xpc-file-list-panel > a svg {
     color: #1e3a5f !important;
     fill: currentColor !important;
@@ -2871,29 +2908,29 @@ body:not(.skin-blue).xpc-files-page #app .xpc-file-row:hover,
 body:not(.skin-blue).xpc-files-page #app [class*="file_row"]:hover,
 body:not(.skin-blue).xpc-files-page #app [class*="file-row"]:hover,
 body:not(.skin-blue).xpc-files-page #app [class*="fileRow"]:hover,
-body:not(.skin-blue).xpc-files-page #app .xpc-file-list-panel > div:hover,
+body:not(.skin-blue).xpc-files-page #app .xpc-file-list-panel > div:not(:has(.CodeMirror)):hover,
 body:not(.skin-blue).xpc-files-page #app .xpc-file-list-panel > a:hover {
     background: linear-gradient(180deg, #fff8cc 0%, #ffe66d 100%) !important;
     transform: translateY(-2px) !important;
     box-shadow:
-        0 5px 0 #101b2a,
-        0 8px 13px rgba(10, 20, 35, 0.24),
-        inset 0 2px 0 rgba(255, 255, 255, 0.85) !important;
+        0 4px 0 #101b2a,
+        0 6px 10px rgba(10, 20, 35, 0.2) !important;
 }
 
-body:not(.skin-blue).xpc-files-page #app .xpc-file-row:active,
-body:not(.skin-blue).xpc-files-page #app [class*="file_row"]:active,
-body:not(.skin-blue).xpc-files-page #app [class*="file-row"]:active,
-body:not(.skin-blue).xpc-files-page #app [class*="fileRow"]:active,
-body:not(.skin-blue).xpc-files-page #app .xpc-file-list-panel > div:active,
-body:not(.skin-blue).xpc-files-page #app .xpc-file-list-panel > a:active {
-    transform: translateY(2px) !important;
-    box-shadow:
-        0 1px 0 #101b2a,
-        inset 0 2px 3px rgba(10, 20, 35, 0.35) !important;
+/* 3. JARAK ANTAR TOMBOL & BARIS AKSI DI TAB FILES (Create Directory, Upload, New File) */
+body:not(.skin-blue).xpc-files-page #app .xpc-file-actions,
+body:not(.skin-blue).xpc-files-page #app div:has(> a[href*="/files/new"]) {
+    gap: 12px !important;
+    row-gap: 12px !important;
+    margin-bottom: 14px !important;
 }
 
-/* 2. TOMBOL "NEW FILE" BIRU 3D KOMIK TIMBUL */
+body:not(.skin-blue).xpc-files-page #app .xpc-file-actions > *,
+body:not(.skin-blue).xpc-files-page #app div:has(> a[href*="/files/new"]) > * {
+    margin: 2px !important;
+}
+
+/* Tombol "New File" -> BIRU 3D TIMBUL */
 body:not(.skin-blue).xpc-files-page #app a[href*="/files/new"],
 body:not(.skin-blue).xpc-files-page #app button:has(a[href*="/files/new"]),
 body:not(.skin-blue).xpc-files-page #app .xpc-file-actions a[href*="/files/new"],
@@ -2905,13 +2942,13 @@ body:not(.skin-blue).xpc-files-page #app .xpc-file-actions button:nth-of-type(2)
     text-shadow: 1.5px 1.5px 0 #0d1f47 !important;
     background: linear-gradient(180deg, #60a5fa 0%, #2563eb 58%, #1d4ed8 100%) !important;
     border: 2.5px solid #101b2a !important;
-    border-radius: 13px !important;
+    border-radius: 12px !important;
     font-weight: 900 !important;
     box-shadow:
-        0 5px 0 #0d1f47,
-        0 7px 12px rgba(10, 20, 35, 0.28),
-        inset 0 2px 1px rgba(255, 255, 255, 0.5) !important;
-    transform: translateY(-2px) !important;
+        0 4px 0 #0d1f47,
+        0 6px 10px rgba(10, 20, 35, 0.25),
+        inset 0 2px 1px rgba(255, 255, 255, 0.45) !important;
+    transform: translateY(-1px) !important;
 }
 
 body:not(.skin-blue).xpc-files-page #app a[href*="/files/new"] *,
@@ -2920,80 +2957,60 @@ body:not(.skin-blue).xpc-files-page #app .xpc-file-actions a[href*="/files/new"]
     text-shadow: 1.5px 1.5px 0 #0d1f47 !important;
 }
 
-body:not(.skin-blue).xpc-files-page #app a[href*="/files/new"]:hover,
-body:not(.skin-blue).xpc-files-page #app .xpc-file-actions a[href*="/files/new"]:hover {
-    background: linear-gradient(180deg, #93c5fd 0%, #3b82f6 58%, #2563eb 100%) !important;
-    transform: translateY(-3px) !important;
-    box-shadow:
-        0 6px 0 #0d1f47,
-        0 9px 15px rgba(10, 20, 35, 0.32),
-        inset 0 2px 1px rgba(255, 255, 255, 0.65) !important;
+/* 4. TOMBOL POWER: START = BIRU, RESTART = ABU-ABU, STOP = MERAH */
+body:not(.skin-blue).xpc-server-page #app div[class*="PowerControls"],
+body:not(.skin-blue).xpc-server-page #app div[class*="power"] {
+    gap: 10px !important;
 }
 
-body:not(.skin-blue).xpc-files-page #app a[href*="/files/new"]:active,
-body:not(.skin-blue).xpc-files-page #app .xpc-file-actions a[href*="/files/new"]:active {
-    transform: translateY(2px) !important;
-    box-shadow:
-        0 1px 0 #0d1f47,
-        inset 0 2px 3px rgba(10, 20, 35, 0.4) !important;
-}
-
-/* 3. TOMBOL POWER: START (HIJAU), RESTART (KUNING), STOP (MERAH) 3D TIMBUL */
 body:not(.skin-blue).xpc-server-page #app div[class*="PowerControls"] button,
 body:not(.skin-blue).xpc-server-page #app div[class*="power"] button {
     border: 2.5px solid #101b2a !important;
-    border-radius: 14px !important;
+    border-radius: 13px !important;
     font-weight: 900 !important;
-    transform: translateY(-2px) !important;
-    transition: transform 0.12s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.12s ease, filter 0.12s ease !important;
+    transform: translateY(-1px) !important;
+    transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease !important;
 }
 
-/* Tombol START -> Hijau Cerah 3D */
+/* Tombol START -> BIRU 3D */
 body:not(.skin-blue).xpc-server-page #app div[class*="PowerControls"] button:first-child,
-body:not(.skin-blue).xpc-server-page #app div[class*="power"] button:first-child,
-body:not(.skin-blue).xpc-server-page #app button[class*="green"],
-body:not(.skin-blue).xpc-server-page #app button[class*="emerald"] {
+body:not(.skin-blue).xpc-server-page #app div[class*="power"] button:first-child {
     color: #ffffff !important;
-    text-shadow: 1.5px 1.5px 0 #0b2e1e !important;
-    background: linear-gradient(180deg, #4ade80 0%, #16a34a 58%, #15803d 100%) !important;
+    text-shadow: 1.5px 1.5px 0 #0d1f47 !important;
+    background: linear-gradient(180deg, #60a5fa 0%, #2563eb 58%, #1d4ed8 100%) !important;
     box-shadow:
-        0 5px 0 #0b2e1e,
-        0 7px 12px rgba(10, 20, 35, 0.28),
+        0 4px 0 #0d1f47,
+        0 6px 10px rgba(10, 20, 35, 0.25),
         inset 0 2px 1px rgba(255, 255, 255, 0.45) !important;
 }
 
-/* Tombol RESTART -> Kuning Cerah 3D */
+/* Tombol RESTART -> ABU-ABU 3D */
 body:not(.skin-blue).xpc-server-page #app div[class*="PowerControls"] button:nth-child(2),
-body:not(.skin-blue).xpc-server-page #app div[class*="power"] button:nth-child(2),
-body:not(.skin-blue).xpc-server-page #app button[class*="yellow"],
-body:not(.skin-blue).xpc-server-page #app button[class*="amber"],
-body:not(.skin-blue).xpc-server-page #app button[class*="orange"] {
-    color: #101b2a !important;
-    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.65) !important;
-    background: linear-gradient(180deg, #fef08a 0%, #facc15 58%, #eab308 100%) !important;
+body:not(.skin-blue).xpc-server-page #app div[class*="power"] button:nth-child(2) {
+    color: #ffffff !important;
+    text-shadow: 1.5px 1.5px 0 #1f2937 !important;
+    background: linear-gradient(180deg, #9ca3af 0%, #6b7280 58%, #4b5563 100%) !important;
     box-shadow:
-        0 5px 0 #713f12,
-        0 7px 12px rgba(10, 20, 35, 0.28),
-        inset 0 2px 1px rgba(255, 255, 255, 0.65) !important;
+        0 4px 0 #1f2937,
+        0 6px 10px rgba(10, 20, 35, 0.25),
+        inset 0 2px 1px rgba(255, 255, 255, 0.4) !important;
 }
 
-/* Tombol STOP -> Merah Cerah 3D */
+/* Tombol STOP -> MERAH 3D */
 body:not(.skin-blue).xpc-server-page #app div[class*="PowerControls"] button:last-child,
-body:not(.skin-blue).xpc-server-page #app div[class*="power"] button:last-child,
-body:not(.skin-blue).xpc-server-page #app button[class*="red"],
-body:not(.skin-blue).xpc-server-page #app button[class*="rose"] {
+body:not(.skin-blue).xpc-server-page #app div[class*="power"] button:last-child {
     color: #ffffff !important;
     text-shadow: 1.5px 1.5px 0 #450a0a !important;
     background: linear-gradient(180deg, #fb7185 0%, #e11d48 58%, #be123c 100%) !important;
     box-shadow:
-        0 5px 0 #450a0a,
-        0 7px 12px rgba(10, 20, 35, 0.28),
+        0 4px 0 #450a0a,
+        0 6px 10px rgba(10, 20, 35, 0.25),
         inset 0 2px 1px rgba(255, 255, 255, 0.45) !important;
 }
 
 body:not(.skin-blue).xpc-server-page #app div[class*="PowerControls"] button:hover,
 body:not(.skin-blue).xpc-server-page #app div[class*="power"] button:hover {
-    transform: translateY(-3px) !important;
+    transform: translateY(-2px) !important;
     filter: brightness(1.05) !important;
 }
 
@@ -3003,27 +3020,14 @@ body:not(.skin-blue).xpc-server-page #app div[class*="power"] button:active {
     box-shadow: 0 1px 0 #101b2a !important;
 }
 
-/* 4. STARTUP COMMAND & CODE BOX TERANG KONTRAS JELAS */
-body:not(.skin-blue).xpc-server-page #app pre,
-body:not(.skin-blue).xpc-server-page #app code,
-body:not(.skin-blue).xpc-server-page #app pre *,
-body:not(.skin-blue).xpc-server-page #app code * {
-    color: #101b2a !important;
-    text-shadow: none !important;
+/* 5. JARAK LEGA ANTAR KARTU / ELEMEN DI HALAMAN SERVER */
+body:not(.skin-blue).xpc-server-page #app [class*="TitledGreyBox"],
+body:not(.skin-blue).xpc-server-page #app .xpc-metric-card,
+body:not(.skin-blue).xpc-server-page #app .xpc-chart-card {
+    margin-bottom: 16px !important;
 }
 
-body:not(.skin-blue).xpc-server-page #app pre,
-body:not(.skin-blue).xpc-server-page #app code {
-    background: linear-gradient(180deg, #f4f9ff 0%, #e4effc 100%) !important;
-    border: 2.5px solid #101b2a !important;
-    border-radius: 12px !important;
-    box-shadow:
-        0 4px 0 #101b2a,
-        inset 0 2px 0 #ffffff !important;
-    font-weight: 800 !important;
-}
-
-/* 5. ADMIN AREA (body.skin-blue) — FULL 3D STYLE KOMIK STABIL */
+/* 6. ADMIN PANEL (body.skin-blue) — 3D KOMIK STABIL & BERJARAK */
 body.skin-blue .main-header .logo,
 body.skin-blue .main-header .navbar {
     background: linear-gradient(180deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0) 55%), var(--xpc-accent-gradient) !important;
@@ -3037,17 +3041,18 @@ body.skin-blue .info-box,
 body.skin-blue .nav-tabs-custom {
     background: linear-gradient(180deg, #ffffff 0%, #f3f8ff 100%) !important;
     border: 3px solid #101b2a !important;
-    border-radius: 18px !important;
+    border-radius: 16px !important;
+    margin-bottom: 18px !important;
     box-shadow:
-        0 6px 0 #101b2a,
-        0 10px 18px rgba(10, 20, 35, 0.2) !important;
+        0 5px 0 #101b2a,
+        0 8px 16px rgba(10, 20, 35, 0.18) !important;
 }
 
 body.skin-blue .box-header {
     color: #ffffff !important;
     background: linear-gradient(180deg, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0) 55%), var(--xpc-accent-gradient) !important;
     border-bottom: 3px solid #101b2a !important;
-    border-radius: 14px 14px 0 0 !important;
+    border-radius: 13px 13px 0 0 !important;
     text-shadow: 1.5px 1.5px 0 #101b2a !important;
 }
 
@@ -3056,24 +3061,18 @@ body.skin-blue .box-header .box-title {
     font-weight: 900 !important;
 }
 
+body.skin-blue .sidebar-menu > li {
+    margin-bottom: 12px !important;
+}
+
 body.skin-blue .sidebar-menu > li > a {
     background: linear-gradient(180deg, #ffffff 0%, #e7f0fb 100%) !important;
     border: 2.5px solid #101b2a !important;
-    border-radius: 14px !important;
+    border-radius: 13px !important;
     box-shadow:
         0 4px 0 #101b2a,
         0 6px 10px rgba(16, 27, 42, 0.18),
         inset 0 2px 0 #ffffff !important;
-    transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease !important;
-}
-
-body.skin-blue .sidebar-menu > li > a:hover {
-    background: linear-gradient(180deg, #fff6bd 0%, #ffd83b 100%) !important;
-    transform: translateY(-2px) !important;
-    box-shadow:
-        0 6px 0 #101b2a,
-        0 8px 14px rgba(16, 27, 42, 0.24),
-        inset 0 2px 0 rgba(255, 255, 255, 0.85) !important;
 }
 
 body.skin-blue .sidebar-menu > li.active > a,
@@ -3081,72 +3080,4 @@ body.skin-blue .sidebar-menu > li.menu-open > a {
     color: #ffffff !important;
     text-shadow: 1.5px 1.5px 0 #101b2a !important;
     background: linear-gradient(180deg, rgba(255,255,255,0.24) 0%, rgba(255,255,255,0) 50%), var(--xpc-accent-gradient) !important;
-    box-shadow:
-        0 5px 0 #0b1420,
-        0 7px 12px rgba(16, 27, 42, 0.28),
-        inset 0 2px 1px rgba(255, 255, 255, 0.45) !important;
-}
-
-body.skin-blue .btn {
-    border: 2.5px solid #101b2a !important;
-    border-radius: 12px !important;
-    font-weight: 900 !important;
-    box-shadow:
-        0 4px 0 #101b2a,
-        0 6px 10px rgba(16, 27, 42, 0.2),
-        inset 0 2px 1px rgba(255, 255, 255, 0.42) !important;
-    transition: transform 0.12s ease, box-shadow 0.12s ease !important;
-}
-
-body.skin-blue .btn:hover {
-    transform: translateY(-2px) !important;
-    box-shadow:
-        0 5px 0 #101b2a,
-        0 8px 14px rgba(16, 27, 42, 0.25),
-        inset 0 2px 1px rgba(255, 255, 255, 0.55) !important;
-}
-
-body.skin-blue .btn:active {
-    transform: translateY(2px) !important;
-    box-shadow:
-        0 1px 0 #101b2a,
-        inset 0 2px 3px rgba(16, 27, 42, 0.35) !important;
-}
-
-body.skin-blue .btn-default {
-    color: #101b2a !important;
-    background: linear-gradient(180deg, #ffffff 0%, #e4edf8 100%) !important;
-}
-
-body.skin-blue .btn-primary {
-    color: #ffffff !important;
-    text-shadow: 1.5px 1.5px 0 #101b2a !important;
-    background: linear-gradient(180deg, rgba(255,255,255,0.24) 0%, rgba(255,255,255,0) 50%), var(--xpc-accent-gradient) !important;
-}
-
-body.skin-blue .btn-success {
-    color: #ffffff !important;
-    text-shadow: 1.5px 1.5px 0 #0b2e1e !important;
-    background: linear-gradient(180deg, #4ade80 0%, #16a34a 58%, #15803d 100%) !important;
-}
-
-body.skin-blue .btn-warning {
-    color: #101b2a !important;
-    background: linear-gradient(180deg, #fef08a 0%, #facc15 58%, #eab308 100%) !important;
-}
-
-body.skin-blue .btn-danger {
-    color: #ffffff !important;
-    text-shadow: 1.5px 1.5px 0 #450a0a !important;
-    background: linear-gradient(180deg, #fb7185 0%, #e11d48 58%, #be123c 100%) !important;
-}
-
-body.skin-blue .form-control,
-body.skin-blue .select2-container--default .select2-selection--single,
-body.skin-blue .select2-container--default .select2-selection--multiple {
-    border: 2.5px solid #101b2a !important;
-    border-radius: 12px !important;
-    box-shadow:
-        0 3px 0 #101b2a,
-        inset 0 2px 3px rgba(16, 27, 42, 0.08) !important;
 }
