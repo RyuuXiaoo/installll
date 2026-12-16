@@ -6,8 +6,8 @@
     --xpc-ink: #111827;
     --xpc-navy: #142b40;
     --xpc-navy-2: #1c3a54;
-    --xpc-blue: #2864e8;
-    --xpc-cyan: #69d4eb;
+    --xpc-blue: var(--xpc-user-accent, #2864e8);
+    --xpc-cyan: var(--xpc-accent-soft, #69d4eb);
     --xpc-yellow: #ffd02f;
     --xpc-orange: #ff781c;
     --xpc-paper: #ffffff;
@@ -54,12 +54,12 @@ body:not(.skin-blue) h3 {
 }
 
 body:not(.skin-blue) a {
-    color: #2563d9;
+    color: var(--xpc-blue);
     font-weight: 700;
 }
 
 body:not(.skin-blue) a:hover {
-    color: #1746a2;
+    color: var(--xpc-blue-dark, #1746a2);
 }
 
 body:not(.skin-blue) input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
@@ -864,4 +864,570 @@ body:not(.skin-blue) a[href*="/server/"]:has(.status-bar) svg {
         animation-duration: .01ms !important;
         animation-iteration-count: 1 !important;
     }
+}
+
+
+/* -------------------------------------------------------------------------
+   XS-PEDIA COMIC THEME 1.2.0
+   Compact server navigation, comic server controls and browser theme settings.
+   ------------------------------------------------------------------------- */
+:root {
+    --xpc-accent-gradient: linear-gradient(115deg, #2864e8 0%, #69d4eb 100%);
+    --xpc-accent-gradient-strong: linear-gradient(115deg, #1746a2 0%, #2864e8 100%);
+}
+
+/* Keep selected accent colors consistent across legacy AdminLTE and client UI. */
+.skin-blue .main-header .logo,
+.skin-blue .main-header .navbar,
+.skin-blue .sidebar-menu > li.active > a,
+.skin-blue .sidebar-menu > li.menu-open > a,
+.skin-blue .content-header .label-primary,
+.skin-blue .pagination > .active > a,
+.skin-blue .pagination > .active > span,
+body:not(.skin-blue) .bg-primary-500,
+body:not(.skin-blue) .bg-primary-600 {
+    background: var(--xpc-accent-gradient) !important;
+}
+
+.skin-blue .sidebar-menu > li.active > a,
+.skin-blue .sidebar-menu > li.menu-open > a {
+    border-left-color: var(--xpc-ink) !important;
+}
+
+/* Optional user-picked wallpaper. It remains behind cards and console surfaces. */
+body:not(.skin-blue).xpc-wallpaper-active.xpc-server-page {
+    background-color: #263747 !important;
+    background-image:
+        linear-gradient(rgba(15, 25, 40, .28), rgba(15, 25, 40, .42)),
+        var(--xpc-wallpaper-image) !important;
+    background-position: center center !important;
+    background-repeat: no-repeat !important;
+    background-size: cover !important;
+    background-attachment: fixed !important;
+}
+
+body:not(.skin-blue).xpc-wallpaper-active.xpc-server-page #app,
+body:not(.skin-blue).xpc-wallpaper-active.xpc-server-page #app > div,
+body:not(.skin-blue).xpc-wallpaper-active.xpc-server-page #app > div > div:first-child {
+    background-color: transparent !important;
+}
+
+/* Compact, left-aligned tab rail for Console through Activity. */
+body:not(.skin-blue) .xpc-server-nav {
+    position: sticky !important;
+    top: 6px !important;
+    z-index: 45 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 4px !important;
+    width: max-content !important;
+    max-width: calc(100% - 20px) !important;
+    margin: 10px 10px 16px !important;
+    padding: 5px !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    white-space: nowrap !important;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    scroll-behavior: smooth;
+    scrollbar-width: thin;
+    background: rgba(255, 255, 255, .94) !important;
+    border: 2px solid var(--xpc-ink) !important;
+    border-radius: 13px !important;
+    box-shadow: 3px 3px 0 var(--xpc-ink) !important;
+    backdrop-filter: blur(10px);
+}
+
+body:not(.skin-blue) .xpc-server-nav > * {
+    flex: 0 0 auto !important;
+}
+
+body:not(.skin-blue) .xpc-server-nav a.xpc-server-nav-link {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    min-height: 34px !important;
+    padding: 7px 11px !important;
+    color: #263448 !important;
+    background: transparent !important;
+    border: 1px solid transparent !important;
+    border-radius: 8px !important;
+    box-shadow: none !important;
+    font-size: 12px !important;
+    font-weight: 800 !important;
+    line-height: 1.15 !important;
+    text-decoration: none !important;
+    white-space: nowrap !important;
+    transition: color .16s ease, background .16s ease, transform .16s ease !important;
+}
+
+body:not(.skin-blue) .xpc-server-nav a.xpc-server-nav-link:hover {
+    color: var(--xpc-blue-dark, #1746a2) !important;
+    background: var(--xpc-accent-soft, #dbeafe) !important;
+    transform: translateY(-1px);
+}
+
+body:not(.skin-blue) .xpc-server-nav a.xpc-server-nav-active,
+body:not(.skin-blue) .xpc-server-nav a.xpc-server-nav-link[aria-current="page"] {
+    color: #fff !important;
+    background: var(--xpc-accent-gradient) !important;
+    border-color: var(--xpc-ink) !important;
+    box-shadow: 2px 2px 0 var(--xpc-ink) !important;
+}
+
+/* The metrics become small comic cards without changing their live data. */
+body:not(.skin-blue) .xpc-metric-card {
+    box-sizing: border-box !important;
+    min-width: 0 !important;
+    padding: 12px 14px !important;
+    color: #172033 !important;
+    background: rgba(255, 255, 255, .96) !important;
+    border: 2px solid var(--xpc-ink) !important;
+    border-left: 7px solid var(--xpc-blue) !important;
+    border-radius: 12px !important;
+    box-shadow: 3px 3px 0 var(--xpc-ink) !important;
+}
+
+body:not(.skin-blue) .xpc-metric-card .text-neutral-50,
+body:not(.skin-blue) .xpc-metric-card .text-neutral-100,
+body:not(.skin-blue) .xpc-metric-card .text-gray-50,
+body:not(.skin-blue) .xpc-metric-card .text-gray-100 {
+    color: #172033 !important;
+}
+
+body:not(.skin-blue) .xpc-metric-card .text-neutral-300,
+body:not(.skin-blue) .xpc-metric-card .text-neutral-400,
+body:not(.skin-blue) .xpc-metric-card .text-gray-300,
+body:not(.skin-blue) .xpc-metric-card .text-gray-400 {
+    color: #52657a !important;
+}
+
+body:not(.skin-blue) .xpc-chart-card {
+    box-sizing: border-box !important;
+    margin: 14px 0 18px !important;
+    padding: 14px !important;
+    color: #172033 !important;
+    background: rgba(255, 255, 255, .96) !important;
+    border: 2px solid var(--xpc-ink) !important;
+    border-radius: 15px !important;
+    box-shadow: 4px 4px 0 var(--xpc-ink) !important;
+}
+
+body:not(.skin-blue) .xpc-chart-card h1,
+body:not(.skin-blue) .xpc-chart-card h2,
+body:not(.skin-blue) .xpc-chart-card h3,
+body:not(.skin-blue) .xpc-chart-card h4 {
+    color: #172033 !important;
+    font-weight: 900 !important;
+}
+
+/* A framed terminal with comic edging; keep the terminal itself dark and legible. */
+body:not(.skin-blue) .xpc-console-frame {
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+    border: 3px solid #090f18 !important;
+    border-radius: 12px !important;
+    box-shadow: 4px 4px 0 #090f18 !important;
+}
+
+body:not(.skin-blue) .xpc-console-frame .xterm,
+body:not(.skin-blue) .xpc-console-frame .xterm-screen,
+body:not(.skin-blue) .xpc-console-frame .terminal {
+    background: #111820 !important;
+}
+
+body:not(.skin-blue).xpc-server-page input:not([type="checkbox"]):not([type="radio"]),
+body:not(.skin-blue).xpc-server-page textarea {
+    border: 2px solid var(--xpc-ink) !important;
+    border-radius: 10px !important;
+    box-shadow: 2px 2px 0 var(--xpc-ink) !important;
+}
+
+body:not(.skin-blue).xpc-server-page button,
+body:not(.skin-blue).xpc-server-page [role="button"] {
+    transition: transform .16s ease, filter .16s ease, box-shadow .16s ease !important;
+}
+
+body:not(.skin-blue).xpc-server-page button:focus-visible,
+body:not(.skin-blue).xpc-server-page a:focus-visible {
+    outline: 3px solid var(--xpc-yellow) !important;
+    outline-offset: 3px !important;
+}
+
+/* Admin sidebar item that opens the local appearance customizer. */
+.skin-blue .sidebar-menu > li.xpc-theme-menu-item {
+    margin: 14px 0 10px !important;
+    padding-top: 12px !important;
+    border-top: 2px dashed rgba(17, 24, 39, .55) !important;
+}
+
+.skin-blue .sidebar-menu > li.xpc-theme-menu-item > a {
+    position: relative;
+    min-height: 58px !important;
+    padding: 13px 12px !important;
+    color: #172033 !important;
+    background: #fff !important;
+    border: 2px solid var(--xpc-ink) !important;
+    border-radius: 12px !important;
+    box-shadow: 3px 3px 0 var(--xpc-ink) !important;
+}
+
+.skin-blue .sidebar-menu > li.xpc-theme-menu-item > a:hover {
+    color: #172033 !important;
+    background: var(--xpc-yellow) !important;
+    transform: translate(-1px, -1px);
+}
+
+.skin-blue .sidebar-menu > li.xpc-theme-menu-item > a > i {
+    width: 25px;
+    margin-right: 8px;
+    color: var(--xpc-blue) !important;
+}
+
+.skin-blue .sidebar-menu > li.xpc-theme-menu-item > a > small {
+    display: block;
+    padding-left: 34px;
+    color: #64748b;
+    font-size: 9px;
+    font-weight: 900;
+    letter-spacing: .1em;
+}
+
+/* Admin-only settings drawer/modal. */
+.xpc-theme-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 100000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    background: rgba(8, 15, 27, .72);
+    backdrop-filter: blur(5px);
+}
+
+.xpc-theme-overlay.xpc-open {
+    display: flex;
+}
+
+.xpc-theme-dialog {
+    box-sizing: border-box;
+    width: min(560px, 100%);
+    max-height: min(88vh, 820px);
+    overflow: auto;
+    color: #172033;
+    background: #f8fbff;
+    border: 3px solid var(--xpc-ink);
+    border-radius: 19px;
+    box-shadow: 7px 7px 0 #080f1b;
+}
+
+.xpc-theme-dialog-head,
+.xpc-theme-dialog-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 15px 18px;
+    background: var(--xpc-accent-gradient);
+    border-bottom: 3px solid var(--xpc-ink);
+}
+
+.xpc-theme-kicker {
+    display: block;
+    color: rgba(255,255,255,.86);
+    font-size: 9px;
+    font-weight: 900;
+    letter-spacing: .16em;
+}
+
+.xpc-theme-dialog-head h2 {
+    margin: 3px 0 0;
+    color: #fff;
+    font-size: 20px;
+    font-weight: 950;
+    letter-spacing: -.03em;
+}
+
+.xpc-theme-close {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    color: #172033;
+    background: #fff;
+    border: 2px solid var(--xpc-ink);
+    border-radius: 10px;
+    box-shadow: 2px 2px 0 var(--xpc-ink);
+    font-size: 24px;
+    line-height: 1;
+}
+
+.xpc-theme-dialog-body {
+    padding: 16px 18px 12px;
+}
+
+.xpc-theme-section {
+    margin: 0 0 16px;
+    padding: 14px;
+    background: #fff;
+    border: 2px solid var(--xpc-ink);
+    border-radius: 13px;
+    box-shadow: 3px 3px 0 var(--xpc-ink);
+}
+
+.xpc-theme-section h3 {
+    margin: 0 0 4px;
+    color: #172033;
+    font-size: 15px;
+    font-weight: 950;
+}
+
+.xpc-theme-section p {
+    margin: 0 0 12px;
+    color: #64748b;
+    font-size: 12px;
+    line-height: 1.45;
+}
+
+.xpc-theme-swatches {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 7px;
+}
+
+.xpc-swatch {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+    padding: 6px 2px;
+    color: #263448;
+    background: #f8fafc;
+    border: 2px solid transparent;
+    border-radius: 9px;
+    box-shadow: none !important;
+}
+
+.xpc-swatch span {
+    display: block;
+    width: 27px;
+    height: 27px;
+    background: var(--xpc-swatch-color);
+    border: 2px solid var(--xpc-ink);
+    border-radius: 9px;
+    box-shadow: 2px 2px 0 var(--xpc-ink);
+}
+
+.xpc-swatch small {
+    font-size: 9px;
+    font-weight: 800;
+}
+
+.xpc-swatch.is-selected {
+    background: var(--xpc-accent-soft, #dbeafe);
+    border-color: var(--xpc-ink);
+}
+
+.xpc-swatch[data-xpc-color="blue"] span { --xpc-swatch-color: #2864e8; }
+.xpc-swatch[data-xpc-color="purple"] span { --xpc-swatch-color: #7c3aed; }
+.xpc-swatch[data-xpc-color="red"] span { --xpc-swatch-color: #e43b4f; }
+.xpc-swatch[data-xpc-color="green"] span { --xpc-swatch-color: #159b62; }
+.xpc-swatch[data-xpc-color="orange"] span { --xpc-swatch-color: #f07818; }
+.xpc-swatch[data-xpc-color="pink"] span { --xpc-swatch-color: #db2777; }
+.xpc-swatch[data-xpc-color="cyan"] span { --xpc-swatch-color: #0891b2; }
+
+.xpc-theme-check {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-top: 12px;
+    color: #263448;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.xpc-theme-check input {
+    width: 17px;
+    height: 17px;
+    accent-color: var(--xpc-blue);
+}
+
+.xpc-file-picker {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 12px;
+    color: #172033;
+    background: #f8fafc;
+    border: 2px dashed #64748b;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+.xpc-file-picker input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+}
+
+.xpc-file-icon {
+    display: grid;
+    place-items: center;
+    width: 39px;
+    height: 39px;
+    color: #fff;
+    background: var(--xpc-accent-gradient);
+    border: 2px solid var(--xpc-ink);
+    border-radius: 10px;
+    box-shadow: 2px 2px 0 var(--xpc-ink);
+    font-size: 23px;
+}
+
+.xpc-file-picker strong,
+.xpc-file-picker small {
+    display: block;
+}
+
+.xpc-file-picker strong { font-size: 12px; }
+.xpc-file-picker small { margin-top: 2px; color: #64748b; font-size: 10px; }
+
+.xpc-theme-preview {
+    display: grid;
+    place-items: center;
+    min-height: 92px;
+    margin-top: 10px;
+    overflow: hidden;
+    color: #64748b;
+    background: #e8f4ff;
+    background-position: center;
+    background-size: cover;
+    border: 2px solid var(--xpc-ink);
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.xpc-theme-preview .xpc-preview-label {
+    max-width: 90%;
+    padding: 5px 9px;
+    overflow: hidden;
+    color: #fff;
+    background: rgba(10, 20, 35, .72);
+    border-radius: 7px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.xpc-theme-clear {
+    margin-top: 8px;
+    padding: 7px 10px;
+    color: #a11f31;
+    background: #fff;
+    border: 1px solid #a11f31;
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 800;
+    box-shadow: none !important;
+}
+
+.xpc-theme-note {
+    margin: 4px 2px 8px;
+    padding: 9px 11px;
+    color: #52657a;
+    background: #e8f4ff;
+    border-left: 4px solid var(--xpc-blue);
+    border-radius: 7px;
+    font-size: 10px;
+    line-height: 1.5;
+}
+
+.xpc-theme-feedback {
+    min-height: 18px;
+    color: #0d7047;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.xpc-theme-dialog-foot {
+    justify-content: flex-end;
+    background: #eef5ff;
+    border-top: 2px solid var(--xpc-ink);
+    border-bottom: 0;
+}
+
+.xpc-theme-cancel,
+.xpc-theme-save {
+    min-height: 39px;
+    padding: 8px 14px;
+    border: 2px solid var(--xpc-ink);
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 900;
+    box-shadow: 3px 3px 0 var(--xpc-ink);
+}
+
+.xpc-theme-cancel { color: #172033; background: #fff; }
+.xpc-theme-save { color: #fff; background: var(--xpc-accent-gradient); }
+
+@media (max-width: 767px) {
+    body:not(.skin-blue) .xpc-server-nav {
+        top: 4px !important;
+        max-width: calc(100% - 14px) !important;
+        margin: 8px 7px 13px !important;
+        gap: 3px !important;
+        padding: 4px !important;
+        border-radius: 11px !important;
+    }
+
+    body:not(.skin-blue) .xpc-server-nav a.xpc-server-nav-link {
+        min-height: 31px !important;
+        padding: 6px 9px !important;
+        font-size: 11px !important;
+    }
+
+    body:not(.skin-blue) .xpc-metric-card {
+        padding: 10px 11px !important;
+    }
+
+    .xpc-theme-overlay {
+        align-items: flex-end;
+        padding: 8px;
+    }
+
+    .xpc-theme-dialog {
+        width: 100%;
+        max-height: 92vh;
+        border-radius: 17px 17px 12px 12px;
+    }
+
+    .xpc-theme-dialog-head,
+    .xpc-theme-dialog-body,
+    .xpc-theme-dialog-foot {
+        padding-left: 13px;
+        padding-right: 13px;
+    }
+
+    .xpc-theme-swatches { gap: 3px; }
+    .xpc-swatch span { width: 23px; height: 23px; }
+    .xpc-swatch small { font-size: 8px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body:not(.skin-blue) .xpc-server-nav,
+    body:not(.skin-blue) .xpc-server-nav * {
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+    }
+}
+
+
+/* Smooth scrolling for the legacy admin sidebar and its menu list. */
+.skin-blue .main-sidebar,
+.skin-blue .sidebar {
+    scroll-behavior: smooth !important;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: contain;
 }
