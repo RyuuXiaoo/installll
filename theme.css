@@ -16,10 +16,6 @@
     --xpc-shadow: 4px 4px 0 var(--xpc-ink);
 }
 
-html {
-    scroll-behavior: smooth;
-}
-
 /* CLIENT PANEL + AUTH PAGES ------------------------------------------------ */
 body:not(.skin-blue) {
     font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
@@ -272,8 +268,8 @@ body.skin-blue {
 }
 
 .skin-blue .sidebar-menu > li > a {
-    margin: 7px 10px;
-    padding: 13px 12px;
+    margin: 10px 14px;
+    padding: 14px 14px;
     color: #172033 !important;
     background: #fff !important;
     border: 3px solid var(--xpc-ink);
@@ -952,7 +948,8 @@ body:not(.skin-blue) .xpc-server-nav-hidden {
     visibility: hidden !important;
 }
 
-/* Server menu: comic hamburger button at the top-left that opens Console -> Activity. */
+/* Server menu: comic hamburger button in the top-left. It opens a sidebar drawer
+   (same look as the admin sidebar) that lists Console -> Activity. */
 .xpc-server-menu-root {
     position: absolute;
     z-index: 99990;
@@ -1001,48 +998,107 @@ body:not(.skin-blue) .xpc-server-nav-hidden {
     text-shadow: 1px 1px 0 var(--xpc-ink);
 }
 
-.xpc-server-menu-list[hidden] {
-    display: none !important;
+.xpc-server-drawer {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 99995;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    width: min(280px, 84vw);
+    background-color: var(--xpc-navy);
+    background-image: radial-gradient(circle, rgba(105, 212, 235, .14) 1.2px, transparent 1.6px);
+    background-size: 14px 14px;
+    border-right: 4px solid var(--xpc-ink);
+    box-shadow: 8px 0 0 rgba(17, 24, 39, .35);
+    transform: translateX(-105%);
+    visibility: hidden;
+    transition: transform .22s ease, visibility .22s ease;
+    font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
 }
 
-.xpc-server-menu-list:not([hidden]) {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 7px;
-    margin-top: 8px;
-    padding: 9px;
-    background-color: #ffffff;
-    background-image: radial-gradient(circle, rgba(40, 100, 232, .13) 1.2px, transparent 1.6px);
-    background-size: 12px 12px;
-    border: 2px solid var(--xpc-ink);
-    border-radius: 14px;
-    box-shadow: 4px 4px 0 var(--xpc-ink);
+.xpc-server-drawer.is-open {
+    transform: translateX(0);
+    visibility: visible;
 }
 
-.xpc-server-menu-item {
-    display: flex !important;
+.xpc-server-drawer-head {
+    display: flex;
     align-items: center;
-    justify-content: center;
-    min-height: 40px;
-    padding: 8px !important;
+    justify-content: space-between;
+    gap: 10px;
+    box-sizing: border-box;
+    min-height: 58px;
+    padding: 10px 12px 10px 18px;
+    color: var(--xpc-yellow);
+    font-size: 13px;
+    font-weight: 900;
+    letter-spacing: .12em;
+    background: var(--xpc-accent-gradient);
+    border-bottom: 4px solid var(--xpc-ink);
+    text-shadow: 2px 2px 0 var(--xpc-ink);
+}
+
+.xpc-server-drawer-close {
+    display: grid !important;
+    place-items: center;
+    width: 36px;
+    min-width: 36px;
+    height: 36px;
+    padding: 0 !important;
     color: #172033 !important;
     background: #ffffff !important;
     border: 2px solid var(--xpc-ink) !important;
-    border-radius: 11px !important;
+    border-radius: 10px !important;
     box-shadow: 2px 2px 0 var(--xpc-ink) !important;
-    font-size: 13px !important;
+    font-size: 22px;
+    line-height: 1;
+}
+
+.xpc-server-drawer-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 18px 16px 28px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.xpc-server-drawer-item {
+    display: flex !important;
+    align-items: center;
+    min-height: 48px;
+    padding: 10px 16px !important;
+    color: #172033 !important;
+    background: #ffffff !important;
+    border: 3px solid var(--xpc-ink) !important;
+    border-radius: 14px !important;
+    box-shadow: 3px 3px 0 var(--xpc-ink) !important;
+    font-size: 15px !important;
     font-weight: 900 !important;
-    text-align: center;
     text-decoration: none !important;
 }
 
-.xpc-server-menu-item:hover {
-    background: var(--xpc-soft, #e8f4ff) !important;
-}
-
-.xpc-server-menu-item.is-active {
+.xpc-server-drawer-item.is-active {
     color: #ffffff !important;
     background: var(--xpc-accent-gradient) !important;
+}
+
+.xpc-server-drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 99994;
+    background: rgba(10, 20, 35, .5);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .2s ease;
+}
+
+.xpc-server-drawer-backdrop.is-open {
+    opacity: 1;
+    pointer-events: auto;
 }
 
 /* The metrics become small comic cards without changing their live data. */
@@ -1479,20 +1535,27 @@ body:not(.skin-blue).xpc-server-page a:focus-visible {
 }
 
 
-/* Admin sidebar: no smooth-scroll. .main-sidebar keeps its own slide transform (it opens and
-   closes with it), so the compositing layer goes on the inner list instead. */
-.skin-blue .main-sidebar {
-    scroll-behavior: auto !important;
-    -webkit-overflow-scrolling: touch;
-    overscroll-behavior: contain;
-}
-
+/* Admin sidebar: plain native scrolling. No smooth-scroll and no extra transforms
+   (the sidebar's own open/close slide uses transform). A slim dark scrollbar keeps it quiet. */
+.skin-blue .main-sidebar,
 .skin-blue .sidebar {
     scroll-behavior: auto !important;
-    -webkit-overflow-scrolling: touch;
-    overscroll-behavior: contain;
-    transform: translateZ(0);
-    will-change: transform;
+}
+
+.skin-blue .main-sidebar::-webkit-scrollbar,
+.skin-blue .sidebar::-webkit-scrollbar {
+    width: 5px;
+}
+
+.skin-blue .main-sidebar::-webkit-scrollbar-track,
+.skin-blue .sidebar::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.skin-blue .main-sidebar::-webkit-scrollbar-thumb,
+.skin-blue .sidebar::-webkit-scrollbar-thumb {
+    background: rgba(17, 24, 39, .55);
+    border-radius: 5px;
 }
 
 @media (hover: none) {
@@ -1502,7 +1565,7 @@ body:not(.skin-blue).xpc-server-page a:focus-visible {
 }
 
 /* -------------------------------------------------------------------------
-   XS-Pedia Comic v1.4.1: server menu button, visible native uploads,
+   XS-Pedia Comic v1.4.2: server menu drawer, visible native uploads,
    synchronized local appearance on login/list/server pages, and logo upload.
    ------------------------------------------------------------------------- */
 
@@ -1559,30 +1622,35 @@ body:not(.skin-blue).xpc-wallpaper-active .xpc-wallpaper-app-root > .bg-gray-900
     background-color: transparent !important;
 }
 
-/* Custom logo shown above the native login form. It does not replace any
-   input, submit button, validation message, or authentication request. */
+/* Custom logo: a comic sticker placed in normal flow at the top of the login card, so it can
+   never drift outside the card. Pterodactyl's mascot is hidden while this is active. */
 .xpc-login-brand {
-    position: absolute;
-    z-index: 1000;
-    width: 180px;
-    margin: 0;
-    padding: 0;
-    pointer-events: none;
+    box-sizing: border-box;
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 100%;
-    margin: 0 auto 18px;
-    padding: 6px 0;
+    width: fit-content;
+    max-width: 100%;
+    margin: 2px auto 24px;
+    padding: 14px 22px;
+    pointer-events: none;
+    background-color: #ffffff;
+    background-image: radial-gradient(circle, rgba(40, 100, 232, .16) 1.2px, transparent 1.6px);
+    background-size: 12px 12px;
+    border: 3px solid var(--xpc-ink);
+    border-radius: 20px;
+    box-shadow: 5px 5px 0 var(--xpc-ink);
+    transform: rotate(-1.5deg);
 }
 
 .xpc-login-brand img {
     display: block;
     width: auto;
-    max-width: min(180px, 56vw);
+    height: auto;
+    max-width: min(200px, 60vw);
     max-height: 110px;
     object-fit: contain;
-    filter: drop-shadow(3px 3px 0 rgba(17,24,39,.75));
+    filter: drop-shadow(3px 3px 0 rgba(17, 24, 39, .75));
 }
 
 .xpc-logo-preview {
@@ -1696,20 +1764,16 @@ body:not(.skin-blue) #app .bg-blue-600 {
 }
 
 /* -------------------------------------------------------------------------
-   XS-Pedia Comic v1.4.1: custom login logo replaces the mascot, comic top bar,
+   XS-Pedia Comic v1.4.2: custom login logo replaces the mascot, comic top bar,
    inset console frame on mobile.
    ------------------------------------------------------------------------- */
 
 /* When a logo is set in Admin > Background & Theme, hide Pterodactyl's built-in
    mascot on the login card and leave room for the logo at the top of the card. */
-body:not(.skin-blue).xpc-custom-login-logo #app img {
+body:not(.skin-blue).xpc-custom-login-logo #app img:not(.xpc-brand-img) {
     display: none !important;
 }
 
-body:not(.skin-blue).xpc-custom-login-logo [data-testid="login-card"],
-body:not(.skin-blue).xpc-custom-login-logo .auth-card {
-    padding-top: 150px !important;
-}
 
 /* Client top bar (logo, search, server list, account) in comic style. */
 body:not(.skin-blue) .xpc-comic-topbar {
@@ -1764,11 +1828,6 @@ body:not(.skin-blue) .xpc-comic-topbar a.active {
 }
 
 @media (max-width: 767px) {
-    body:not(.skin-blue).xpc-custom-login-logo [data-testid="login-card"],
-    body:not(.skin-blue).xpc-custom-login-logo .auth-card {
-        padding-top: 124px !important;
-    }
-
     body:not(.skin-blue) .xpc-console-frame {
         margin: 10px 10px 14px !important;
     }
@@ -1804,11 +1863,50 @@ body:not(.skin-blue) .xpc-soft-panel {
     background-size: 14px 14px !important;
 }
 
-body:not(.skin-blue) .xpc-soft-panel .text-neutral-100,
-body:not(.skin-blue) .xpc-soft-panel .text-neutral-200,
-body:not(.skin-blue) .xpc-soft-panel .text-neutral-300,
-body:not(.skin-blue) .xpc-soft-panel .text-gray-100,
-body:not(.skin-blue) .xpc-soft-panel .text-gray-200,
-body:not(.skin-blue) .xpc-soft-panel .text-gray-300 {
+body:not(.skin-blue) .xpc-soft-panel p,
+body:not(.skin-blue) .xpc-soft-panel label,
+body:not(.skin-blue) .xpc-soft-panel small,
+body:not(.skin-blue) .xpc-soft-panel legend,
+body:not(.skin-blue) .xpc-soft-panel h3,
+body:not(.skin-blue) .xpc-soft-panel h4 {
+    color: #334155 !important;
+}
+
+/* Buttons whose text would disappear (light text on a light surface, or no surface at all).
+   theme.js adds these classes after checking the real colours behind each button. */
+body:not(.skin-blue) button.xpc-btn-dark-text {
     color: #172033 !important;
+}
+
+body:not(.skin-blue) button.xpc-btn-accent {
+    color: #ffffff !important;
+    background: var(--xpc-accent-gradient) !important;
+}
+
+/* WhatsApp link dialog (admin sidebar > Link WhatsApp). */
+.xpc-wa-input {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 46px;
+    margin-top: 10px;
+    padding: 10px 14px;
+    color: #172033;
+    background: #ffffff;
+    border: 2px solid var(--xpc-ink);
+    border-radius: 12px;
+    box-shadow: 3px 3px 0 var(--xpc-ink);
+    font-size: 16px;
+    font-weight: 800;
+}
+
+.xpc-wa-preview {
+    margin-top: 10px;
+    padding: 10px 12px;
+    color: #334155;
+    background: #f8fbff;
+    border: 2px dashed var(--xpc-ink);
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 800;
+    word-break: break-all;
 }

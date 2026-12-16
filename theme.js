@@ -6,8 +6,8 @@
 (function () {
     'use strict';
 
-    if (window.__XSPediaComicThemeV141) return;
-    window.__XSPediaComicThemeV141 = true;
+    if (window.__XSPediaComicThemeV142) return;
+    window.__XSPediaComicThemeV142 = true;
 
     var STORAGE_KEY = 'xspedia-comic-theme-settings-v1';
     var PALETTE = {
@@ -20,9 +20,12 @@
         cyan:   { label: 'Cyan',   color: '#0891b2', dark: '#0e7490', soft: '#cffafe', end: '#67e8f9' }
     };
     var ROUTE_PATTERN = /\/server\/[^/]+\/(console|files|databases|schedules|users|backups|network|startup|settings|activity)(?:\/|$|[?#])/i;
-    var settings = { accent: 'blue', gradient: true, wallpaper: '', logo: '' };
+    var settings = { accent: 'blue', gradient: true, wallpaper: '', logo: '', whatsapp: '' };
     var navMenu = null;
+    var navDrawer = null;
+    var navBackdrop = null;
     var menuListenersBound = false;
+    var lastButtonCheck = 0;
     var selectedFileName = '';
     var selectedLogoName = '';
     var settingsSnapshot = null;
@@ -38,6 +41,7 @@
             if (saved && typeof saved.gradient === 'boolean') settings.gradient = saved.gradient;
             if (saved && typeof saved.wallpaper === 'string' && saved.wallpaper.indexOf('data:image/') === 0) settings.wallpaper = saved.wallpaper;
             if (saved && typeof saved.logo === 'string' && saved.logo.indexOf('data:image/') === 0) settings.logo = saved.logo;
+            if (saved && typeof saved.whatsapp === 'string') settings.whatsapp = saved.whatsapp.replace(/\D/g, '');
         } catch (error) {
             console.warn('[XS-PEDIA] Pengaturan tema tidak dapat dibaca:', error);
         }
@@ -110,10 +114,10 @@
 
     function applyBrandLogo() {
         var oldLogo = document.querySelector('.xpc-login-brand');
-        // A custom logo replaces Pterodactyl's built-in mascot (hidden through CSS).
         var customLogo = isLoginPage() && Boolean(settings.logo) && !document.body.classList.contains('skin-blue');
+        // A custom logo replaces Pterodactyl's mascot (hidden through CSS).
         document.body.classList.toggle('xpc-custom-login-logo', customLogo);
-        if (!isLoginPage() || !settings.logo || document.body.classList.contains('skin-blue')) {
+        if (!customLogo) {
             if (oldLogo) oldLogo.remove();
             return;
         }
@@ -121,27 +125,9 @@
         var app = document.getElementById('app') || document.body;
         var passwordInput = app.querySelector('input[type="password"]');
         var form = passwordInput ? passwordInput.closest('form') : app.querySelector('form');
-        var brand = oldLogo;
-        if (!brand) {
-            brand = document.createElement('div');
-            brand.className = 'xpc-login-brand';
-            brand.setAttribute('aria-label', 'Logo panel');
-            document.body.appendChild(brand);
-        }
-
-        var image = brand.querySelector('img');
-        if (!image) {
-            image = document.createElement('img');
-            image.alt = 'Logo panel';
-            image.draggable = false;
-            brand.appendChild(image);
-        }
-        if (image.src !== settings.logo) image.src = settings.logo;
-
-        // Keep the custom logo outside React's #app tree so React re-renders
-        // cannot remove it or interfere with the native authentication form.
+        var card = null;
         if (form) {
-            var card = form.closest('[data-testid="login-card"], .auth-card');
+            card = form.closest('[data-testid="login-card"], .auth-card');
             if (!card) {
                 var parent = form.parentElement;
                 for (var depth = 0; parent && depth < 6 && parent !== app; depth++, parent = parent.parentElement) {
@@ -152,15 +138,28 @@
                     }
                 }
             }
-            var target = (card || form).getBoundingClientRect();
-            var top = card ? target.top + window.pageYOffset + 22 : target.top + window.pageYOffset - 104;
-            brand.style.top = Math.max(8, top) + 'px';
-            brand.style.left = (target.left + window.pageXOffset + target.width / 2) + 'px';
-        } else {
-            brand.style.top = '24px';
-            brand.style.left = '50%';
         }
-        brand.style.transform = 'translateX(-50%)';
+        if (!card) {
+            if (oldLogo) oldLogo.remove();
+            return;
+        }
+
+        var brand = oldLogo || document.createElement('div');
+        if (!oldLogo) {
+            brand.className = 'xpc-login-brand';
+            brand.setAttribute('aria-label', 'Logo panel');
+            var image = document.createElement('img');
+            image.alt = 'Logo panel';
+            image.draggable = false;
+            image.className = 'xpc-brand-img';
+            brand.appendChild(image);
+        }
+        var img = brand.querySelector('img');
+        if (img.src !== settings.logo) img.src = settings.logo;
+        // Keep it as the first item in the card so it follows the card's own layout.
+        if (brand.parentElement !== card || card.firstElementChild !== brand) {
+            card.insertBefore(brand, card.firstElementChild);
+        }
     }
 
     function applyFavicon() {
@@ -209,26 +208,46 @@
     }
 
     function ensureServerMenu() {
-        if (navMenu && navMenu.isConnected) return navMenu;
+        if (navMenu && navMenu.isConnected && navDrawer && navBackdrop) return navMenu;
+        removeServerMenu();
+
         navMenu = document.createElement('div');
         navMenu.id = 'xpc-server-menu-root';
         navMenu.className = 'xpc-server-menu-root';
         navMenu.innerHTML = [
-            '<button type="button" class="xpc-server-menu-trigger" aria-expanded="false" aria-controls="xpc-server-menu-list">',
+            '<button type="button" class="xpc-server-menu-trigger" aria-expanded="false" aria-controls="xpc-server-drawer">',
             '  <span class="xpc-server-menu-bars" aria-hidden="true"><i></i><i></i><i></i></span>',
             '  <span class="xpc-server-menu-current">Menu server</span>',
-            '</button>',
-            '<div class="xpc-server-menu-list" id="xpc-server-menu-list" role="menu" hidden></div>'
+            '</button>'
         ].join('');
         document.body.appendChild(navMenu);
+
+        navDrawer = document.createElement('aside');
+        navDrawer.id = 'xpc-server-drawer';
+        navDrawer.className = 'xpc-server-drawer';
+        navDrawer.setAttribute('aria-label', 'Menu server');
+        navDrawer.innerHTML = [
+            '<div class="xpc-server-drawer-head"><span>MENU SERVER</span>',
+            '<button type="button" class="xpc-server-drawer-close" aria-label="Tutup menu">&times;</button></div>',
+            '<nav class="xpc-server-drawer-list" aria-label="Menu server"></nav>'
+        ].join('');
+        document.body.appendChild(navDrawer);
+
+        navBackdrop = document.createElement('div');
+        navBackdrop.className = 'xpc-server-drawer-backdrop';
+        document.body.appendChild(navBackdrop);
+
         navMenu.querySelector('.xpc-server-menu-trigger').addEventListener('click', function () {
             setMenuOpen(!isMenuOpen());
         });
+        navDrawer.querySelector('.xpc-server-drawer-close').addEventListener('click', function () {
+            setMenuOpen(false);
+        });
+        navBackdrop.addEventListener('click', function () {
+            setMenuOpen(false);
+        });
         if (!menuListenersBound) {
             menuListenersBound = true;
-            document.addEventListener('click', function (event) {
-                if (navMenu && !navMenu.contains(event.target)) setMenuOpen(false);
-            });
             document.addEventListener('keydown', function (event) {
                 if (event.key === 'Escape') setMenuOpen(false);
             });
@@ -237,19 +256,19 @@
     }
 
     function setMenuOpen(open) {
-        if (!navMenu) return;
-        navMenu.classList.toggle('is-open', open);
-        navMenu.querySelector('#xpc-server-menu-list').hidden = !open;
+        if (!navMenu || !navDrawer || !navBackdrop) return;
+        navDrawer.classList.toggle('is-open', open);
+        navBackdrop.classList.toggle('is-open', open);
         navMenu.querySelector('.xpc-server-menu-trigger').setAttribute('aria-expanded', open ? 'true' : 'false');
     }
 
     function isMenuOpen() {
-        return Boolean(navMenu) && navMenu.classList.contains('is-open');
+        return Boolean(navDrawer) && navDrawer.classList.contains('is-open');
     }
 
     function renderServerMenu(nativeNav) {
         var root = ensureServerMenu();
-        var list = root.querySelector('#xpc-server-menu-list');
+        var list = navDrawer.querySelector('.xpc-server-drawer-list');
         var links = routeLinks(nativeNav);
         var match = window.location.pathname.match(ROUTE_PATTERN);
         var currentRoute = match ? match[1].toLowerCase() : 'console';
@@ -264,7 +283,7 @@
                 var active = Boolean(linkMatch) && linkMatch[1].toLowerCase() === currentRoute;
                 var item = document.createElement('a');
                 item.href = original.href;
-                item.className = 'xpc-server-menu-item' + (active ? ' is-active' : '');
+                item.className = 'xpc-server-drawer-item' + (active ? ' is-active' : '');
                 item.setAttribute('role', 'menuitem');
                 item.textContent = routeLabel(original);
                 if (active) item.setAttribute('aria-current', 'page');
@@ -283,8 +302,12 @@
     }
 
     function removeServerMenu() {
-        if (navMenu) navMenu.remove();
+        [navMenu, navDrawer, navBackdrop].forEach(function (node) {
+            if (node) node.remove();
+        });
         navMenu = null;
+        navDrawer = null;
+        navBackdrop = null;
     }
 
     function markServerNavigation() {
@@ -299,20 +322,60 @@
         root.style.left = (rect.left + window.pageXOffset + 10) + 'px';
     }
 
-    // Grey panels on server pages (e.g. the Network chart box) become light comic paper.
-    // Dark surfaces such as the console are left alone.
+    // Grey panels on client pages become light comic paper. Text inside them is darkened
+    // (labels, helper text) so it stays readable. Dark surfaces such as the console are left alone.
     function softenGreyPanels() {
         var root = document.getElementById('app');
         if (!root) return;
         Array.prototype.forEach.call(root.querySelectorAll('div, section, aside'), function (node) {
             if (node.__xpcSoftChecked) return;
             node.__xpcSoftChecked = true;
-            var match = window.getComputedStyle(node).backgroundColor.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/);
-            if (!match || (match[4] !== undefined && parseFloat(match[4]) < 0.5)) return;
-            var r = +match[1], g = +match[2], b = +match[3];
-            var spread = Math.max(r, g, b) - Math.min(r, g, b);
-            var average = (r + g + b) / 3;
+            var color = parseColor(window.getComputedStyle(node).backgroundColor);
+            if (!color || color.a < 0.5) return;
+            var spread = Math.max(color.r, color.g, color.b) - Math.min(color.r, color.g, color.b);
+            var average = (color.r + color.g + color.b) / 3;
             if (spread <= 28 && average >= 60 && average <= 160) node.classList.add('xpc-soft-panel');
+        });
+    }
+
+    function parseColor(value) {
+        var match = (value || '').match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/);
+        if (!match) return null;
+        return { r: +match[1], g: +match[2], b: +match[3], a: match[4] === undefined ? 1 : parseFloat(match[4]) };
+    }
+
+    function luminance(color) {
+        return (0.299 * color.r + 0.587 * color.g + 0.114 * color.b) / 255;
+    }
+
+    // Colour behind an element: a colour object, 'unknown' (a gradient or image), or null (nothing).
+    function effectiveBackground(element) {
+        var node = element;
+        while (node && node.nodeType === 1) {
+            var style = window.getComputedStyle(node);
+            if (/url\(|linear-gradient/.test(style.backgroundImage || '')) return 'unknown';
+            var color = parseColor(style.backgroundColor);
+            if (color && color.a >= 0.5) return color;
+            node = node.parentElement;
+        }
+        return null;
+    }
+
+    // Some buttons ended up with light text on a light surface, so their label was invisible.
+    // Check each button's real colours and fix the label colour (or give it the accent surface).
+    function fixButtonContrast() {
+        var now = Date.now();
+        if (now - lastButtonCheck < 400) return;
+        lastButtonCheck = now;
+        var root = document.getElementById('app');
+        if (!root) return;
+        Array.prototype.forEach.call(root.querySelectorAll('button'), function (button) {
+            var text = parseColor(window.getComputedStyle(button).color);
+            var textLight = Boolean(text) && luminance(text) > 0.6;
+            var behind = effectiveBackground(button);
+            var lightBehind = Boolean(behind) && behind !== 'unknown' && luminance(behind) > 0.6;
+            button.classList.toggle('xpc-btn-dark-text', textLight && lightBehind);
+            button.classList.toggle('xpc-btn-accent', textLight && behind === null);
         });
     }
 
@@ -322,6 +385,7 @@
         if (!app || document.body.classList.contains('skin-blue')) return;
         var brand = app.querySelector('.font-header') || app.querySelector('a[href="/"]');
         if (!brand) return;
+        brand.classList.add('xpc-brand-link');
         var bar = null;
         var node = brand;
         for (var depth = 0; node && node !== app && depth < 7; depth++, node = node.parentElement) {
@@ -332,6 +396,114 @@
             else if (bar) break;
         }
         if (bar) bar.classList.add('xpc-comic-topbar');
+    }
+
+    // With a WhatsApp number set, the top-bar brand opens that chat. Without one it keeps Pterodactyl's link.
+    function handleBrandClick(event) {
+        if (!settings.whatsapp || !event.target || !event.target.closest) return;
+        if (!event.target.closest('.xpc-brand-link')) return;
+        event.preventDefault();
+        event.stopPropagation();
+        window.open('https://wa.me/' + settings.whatsapp, '_blank', 'noopener');
+    }
+
+    function createWhatsappDialog() {
+        if (document.getElementById('xpc-wa-overlay')) return;
+        var overlay = document.createElement('div');
+        overlay.id = 'xpc-wa-overlay';
+        overlay.className = 'xpc-theme-overlay';
+        overlay.setAttribute('aria-hidden', 'true');
+        overlay.innerHTML = [
+            '<section class="xpc-theme-dialog" role="dialog" aria-modal="true" aria-labelledby="xpc-wa-title">',
+            '  <header class="xpc-theme-dialog-head">',
+            '    <div><span class="xpc-theme-kicker">XS-PEDIA / CONTACT</span><h2 id="xpc-wa-title">Link WhatsApp</h2></div>',
+            '    <button type="button" class="xpc-theme-close" data-xpc-close aria-label="Tutup">&times;</button>',
+            '  </header>',
+            '  <div class="xpc-theme-dialog-body">',
+            '    <section class="xpc-theme-section"><h3>Nomor tujuan</h3>',
+            '      <p>Judul/logo di navbar atas akan membuka chat WhatsApp ke nomor ini. Kosongkan nomor untuk kembali ke Pterodactyl.</p>',
+            '      <input type="tel" id="xpc-wa-input" class="xpc-wa-input" inputmode="tel" autocomplete="off" placeholder="Contoh: 081234567890">',
+            '      <div class="xpc-wa-preview" id="xpc-wa-preview"></div>',
+            '    </section>',
+            '    <div class="xpc-theme-feedback" id="xpc-wa-feedback" role="status" aria-live="polite"></div>',
+            '  </div>',
+            '  <footer class="xpc-theme-dialog-foot"><button type="button" class="xpc-theme-cancel" data-xpc-close>Tutup</button><button type="button" class="xpc-theme-clear" id="xpc-wa-clear">Hapus nomor</button><button type="button" class="xpc-theme-save" id="xpc-wa-save">Simpan</button></footer>',
+            '</section>'
+        ].join('');
+        document.body.appendChild(overlay);
+
+        overlay.addEventListener('click', function (event) {
+            if (event.target === overlay || event.target.closest('[data-xpc-close]')) closeWhatsappDialog();
+        });
+        overlay.querySelector('#xpc-wa-input').addEventListener('input', updateWhatsappPreview);
+        overlay.querySelector('#xpc-wa-save').addEventListener('click', saveWhatsapp);
+        overlay.querySelector('#xpc-wa-clear').addEventListener('click', function () {
+            overlay.querySelector('#xpc-wa-input').value = '';
+            saveWhatsapp();
+        });
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape' && overlay.classList.contains('xpc-open')) closeWhatsappDialog();
+        });
+    }
+
+    function openWhatsappDialog() {
+        createWhatsappDialog();
+        var overlay = document.getElementById('xpc-wa-overlay');
+        overlay.querySelector('#xpc-wa-input').value = settings.whatsapp || '';
+        overlay.querySelector('#xpc-wa-feedback').textContent = '';
+        updateWhatsappPreview();
+        overlay.classList.add('xpc-open');
+        overlay.setAttribute('aria-hidden', 'false');
+        document.body.classList.add('xpc-theme-modal-open');
+    }
+
+    function closeWhatsappDialog() {
+        var overlay = document.getElementById('xpc-wa-overlay');
+        if (!overlay) return;
+        overlay.classList.remove('xpc-open');
+        overlay.setAttribute('aria-hidden', 'true');
+        document.body.classList.remove('xpc-theme-modal-open');
+    }
+
+    // 0812... becomes 62812..., so Indonesian numbers can be typed the usual way.
+    function normalizeWhatsapp(raw) {
+        var digits = String(raw || '').replace(/\D/g, '');
+        if (!digits) return '';
+        if (digits.charAt(0) === '0') return '62' + digits.slice(1);
+        if (digits.charAt(0) === '8') return '62' + digits;
+        return digits;
+    }
+
+    function updateWhatsappPreview() {
+        var overlay = document.getElementById('xpc-wa-overlay');
+        if (!overlay) return;
+        var digits = normalizeWhatsapp(overlay.querySelector('#xpc-wa-input').value);
+        overlay.querySelector('#xpc-wa-preview').textContent = digits
+            ? 'Judul/logo membuka https://wa.me/' + digits
+            : 'Belum diisi: judul/logo mengarah ke Pterodactyl';
+    }
+
+    function saveWhatsapp() {
+        var overlay = document.getElementById('xpc-wa-overlay');
+        if (!overlay) return;
+        var feedback = overlay.querySelector('#xpc-wa-feedback');
+        var digits = normalizeWhatsapp(overlay.querySelector('#xpc-wa-input').value);
+        if (digits && (digits.length < 8 || digits.length > 15)) {
+            feedback.textContent = 'Nomor tidak valid. Gunakan 8 sampai 15 angka, contoh 081234567890.';
+            return;
+        }
+        settings.whatsapp = digits;
+        try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
+        } catch (error) {
+            feedback.textContent = 'Penyimpanan browser penuh atau diblokir.';
+            return;
+        }
+        overlay.querySelector('#xpc-wa-input').value = digits;
+        updateWhatsappPreview();
+        feedback.textContent = digits
+            ? 'Tersimpan. Judul/logo akan membuka WhatsApp ke ' + digits + '.'
+            : 'Nomor dihapus. Judul/logo kembali mengarah ke Pterodactyl.';
     }
 
     function fixFileManagerControls() {
@@ -479,7 +651,7 @@
     }
 
     function cloneSettings() {
-        return { accent: settings.accent, gradient: settings.gradient, wallpaper: settings.wallpaper, logo: settings.logo };
+        return { accent: settings.accent, gradient: settings.gradient, wallpaper: settings.wallpaper, logo: settings.logo, whatsapp: settings.whatsapp };
     }
 
     function feedback(message) {
@@ -606,7 +778,8 @@
                 accent: settingsSnapshot.accent,
                 gradient: settingsSnapshot.gradient,
                 wallpaper: settingsSnapshot.wallpaper,
-                logo: settingsSnapshot.logo
+                logo: settingsSnapshot.logo,
+                whatsapp: settingsSnapshot.whatsapp
             };
             applySettings();
             syncControls();
@@ -630,6 +803,15 @@
         });
         menu.appendChild(item);
         createSettingsPanel();
+
+        var waItem = document.createElement('li');
+        waItem.className = 'xpc-theme-menu-item';
+        waItem.innerHTML = '<a href="#xpc-whatsapp-link" aria-label="Link WhatsApp"><i class="fa fa-whatsapp" aria-hidden="true"></i><span>Link WhatsApp</span><small>NOMOR TUJUAN LOGO</small></a>';
+        waItem.addEventListener('click', function (event) {
+            event.preventDefault();
+            openWhatsappDialog();
+        });
+        menu.appendChild(waItem);
     }
 
     function refresh() {
@@ -638,6 +820,7 @@
         markServerWidgets();
         if (!isServerPage()) removeServerMenu();
         markClientTopbar();
+        fixButtonContrast();
         if (!document.body.classList.contains('skin-blue')) applyBrandLogo();
     }
 
@@ -674,4 +857,5 @@
     window.addEventListener('xpc:locationchange', refresh);
     window.addEventListener('load', refresh);
     window.addEventListener('resize', refresh);
+    document.addEventListener('click', handleBrandClick, true);
 }());
