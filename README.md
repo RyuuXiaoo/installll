@@ -1,4 +1,4 @@
-# XS-Pedia Comic Theme for Pterodactyl — v1.4.0
+# XS-Pedia Comic Theme for Pterodactyl — v1.4.1
 
 Tema Pterodactyl bergaya komik dengan warna biru sebagai default, 7 pilihan warna, opsi gradasi, menu server ringkas di pojok kiri, background foto untuk halaman login/daftar server/halaman server, dan logo login yang dapat diganti.
 
@@ -39,13 +39,13 @@ PANEL_DIR=/path/ke/pterodactyl bash <(curl -fsSL https://raw.githubusercontent.c
 
 Jalankan sebagai user yang memiliki izin menulis ke folder panel (umumnya `root`). Installer membutuhkan `curl`, PHP CLI, dan Python 3.
 
-## Fitur v1.4.0
+## Fitur v1.4.1
 
 ### Navigasi server
 
-- Tab Console, Files, Databases, Schedules, Users, Backups, Network, Startup, Settings, dan Activity tampil sebagai tombol bergaya menu admin.
-- Tombol dibungkus ke baris baru, sehingga tidak perlu digeser ke samping.
-- Halaman yang sedang dibuka memakai warna aksen yang dipilih.
+- Tombol garis tiga di kiri atas area server membuka menu: Console, Files, Databases, Schedules, Users, Backups, Network, Startup, Settings, dan Activity.
+- Halaman yang sedang dibuka ditandai dengan warna aksen.
+- Tab asli Pterodactyl tetap dipakai di belakang layar, sehingga perpindahan halaman tetap ditangani router Pterodactyl.
 
 ### File manager dan upload
 
@@ -53,13 +53,14 @@ Jalankan sebagai user yang memiliki izin menulis ke folder panel (umumnya `root`
 - Handler upload, input file tersembunyi, API signed-upload URL, izin file, dan proses upload asli Pterodactyl tidak diganti atau ditulis ulang.
 - Skrip navigasi tidak lagi menerapkan layout flex/overflow ke parent besar yang berpotensi mencakup toolbar File Manager.
 
-### Perubahan v1.4.0
+### Perubahan v1.4.1
 
+- Menu sidebar admin bisa dibuka dan ditutup lagi, dan tidak langsung terbuka saat masuk.
+- Navigasi server kembali berupa menu garis tiga di kiri atas, bukan tab yang digeser.
+- Navbar atas (logo, pencarian, daftar server, akun) dibuat lebih kecil dan tidak lagi digeser.
+- Panel abu-abu di halaman server diubah menjadi kertas komik terang.
 - Kartu server di daftar server dibuat lebih kecil dengan outline dan pola titik komik.
 - Jika logo sudah diset di Admin → Background & Theme, maskot Pterodactyl bawaan di halaman login disembunyikan.
-- Navbar atas (logo, pencarian, daftar server, akun) memakai gaya komik.
-- Area console diberi jarak dari tepi layar.
-- Sidebar admin tidak lagi memakai smooth-scroll sehingga scroll terasa lebih ringan.
 
 ### Background dan logo
 
@@ -85,7 +86,7 @@ Foto, logo, dan warna disimpan pada `localStorage` browser admin yang melakukan 
 
 ## Update dari versi sebelumnya
 
-Upload dan replace file repository dengan isi ZIP versi 1.4.0, lalu jalankan kembali perintah Raw install. Installer mengganti asset tema dan cache version menjadi `1.4.0`. Backup awal versi yang terpasang tetap dipertahankan.
+Upload dan replace file repository dengan isi ZIP versi 1.4.1, lalu jalankan kembali perintah Raw install. Installer mengganti asset tema dan cache version menjadi `1.4.1`. Backup awal versi yang terpasang tetap dipertahankan.
 
 ## Uninstall
 

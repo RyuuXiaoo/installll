@@ -6,8 +6,8 @@
 (function () {
     'use strict';
 
-    if (window.__XSPediaComicThemeV140) return;
-    window.__XSPediaComicThemeV140 = true;
+    if (window.__XSPediaComicThemeV141) return;
+    window.__XSPediaComicThemeV141 = true;
 
     var STORAGE_KEY = 'xspedia-comic-theme-settings-v1';
     var PALETTE = {
@@ -21,6 +21,8 @@
     };
     var ROUTE_PATTERN = /\/server\/[^/]+\/(console|files|databases|schedules|users|backups|network|startup|settings|activity)(?:\/|$|[?#])/i;
     var settings = { accent: 'blue', gradient: true, wallpaper: '', logo: '' };
+    var navMenu = null;
+    var menuListenersBound = false;
     var selectedFileName = '';
     var selectedLogoName = '';
     var settingsSnapshot = null;
@@ -200,36 +202,118 @@
         return best;
     }
 
+    function routeLabel(link) {
+        var label = (link.textContent || '').replace(/\s+/g, ' ').trim();
+        if (!label) label = link.getAttribute('aria-label') || link.getAttribute('title') || 'Menu';
+        return label;
+    }
+
+    function ensureServerMenu() {
+        if (navMenu && navMenu.isConnected) return navMenu;
+        navMenu = document.createElement('div');
+        navMenu.id = 'xpc-server-menu-root';
+        navMenu.className = 'xpc-server-menu-root';
+        navMenu.innerHTML = [
+            '<button type="button" class="xpc-server-menu-trigger" aria-expanded="false" aria-controls="xpc-server-menu-list">',
+            '  <span class="xpc-server-menu-bars" aria-hidden="true"><i></i><i></i><i></i></span>',
+            '  <span class="xpc-server-menu-current">Menu server</span>',
+            '</button>',
+            '<div class="xpc-server-menu-list" id="xpc-server-menu-list" role="menu" hidden></div>'
+        ].join('');
+        document.body.appendChild(navMenu);
+        navMenu.querySelector('.xpc-server-menu-trigger').addEventListener('click', function () {
+            setMenuOpen(!isMenuOpen());
+        });
+        if (!menuListenersBound) {
+            menuListenersBound = true;
+            document.addEventListener('click', function (event) {
+                if (navMenu && !navMenu.contains(event.target)) setMenuOpen(false);
+            });
+            document.addEventListener('keydown', function (event) {
+                if (event.key === 'Escape') setMenuOpen(false);
+            });
+        }
+        return navMenu;
+    }
+
+    function setMenuOpen(open) {
+        if (!navMenu) return;
+        navMenu.classList.toggle('is-open', open);
+        navMenu.querySelector('#xpc-server-menu-list').hidden = !open;
+        navMenu.querySelector('.xpc-server-menu-trigger').setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+
+    function isMenuOpen() {
+        return Boolean(navMenu) && navMenu.classList.contains('is-open');
+    }
+
+    function renderServerMenu(nativeNav) {
+        var root = ensureServerMenu();
+        var list = root.querySelector('#xpc-server-menu-list');
+        var links = routeLinks(nativeNav);
+        var match = window.location.pathname.match(ROUTE_PATTERN);
+        var currentRoute = match ? match[1].toLowerCase() : 'console';
+        var signature = currentRoute + '||' + links.map(function (link) {
+            return link.getAttribute('href') + '|' + routeLabel(link);
+        }).join('||');
+        if (root.__xpcSignature !== signature) {
+            root.__xpcSignature = signature;
+            list.innerHTML = '';
+            links.forEach(function (original) {
+                var linkMatch = (original.getAttribute('href') || '').match(ROUTE_PATTERN);
+                var active = Boolean(linkMatch) && linkMatch[1].toLowerCase() === currentRoute;
+                var item = document.createElement('a');
+                item.href = original.href;
+                item.className = 'xpc-server-menu-item' + (active ? ' is-active' : '');
+                item.setAttribute('role', 'menuitem');
+                item.textContent = routeLabel(original);
+                if (active) item.setAttribute('aria-current', 'page');
+                item.addEventListener('click', function (event) {
+                    event.preventDefault();
+                    setMenuOpen(false);
+                    // Invoke Pterodactyl's own router link so React Router handles the navigation.
+                    original.click();
+                });
+                list.appendChild(item);
+            });
+        }
+        var activeItem = list.querySelector('.is-active');
+        root.querySelector('.xpc-server-menu-current').textContent = activeItem ? activeItem.textContent : 'Menu server';
+        return root;
+    }
+
+    function removeServerMenu() {
+        if (navMenu) navMenu.remove();
+        navMenu = null;
+    }
+
     function markServerNavigation() {
         if (!isServerPage()) return;
         var nativeNav = findServerNavigation();
         if (!nativeNav) return;
 
-        // Keep Pterodactyl's own router links (no duplicate menu). They are only styled
-        // as admin-style buttons that wrap onto new rows instead of scrolling sideways.
-        nativeNav.classList.add('xpc-server-nav');
-        if (!nativeNav.__xpcScrollFreed) {
-            freeScrollAncestors(nativeNav);
-            nativeNav.__xpcScrollFreed = true;
-        }
-
-        var match = window.location.pathname.match(ROUTE_PATTERN);
-        var currentRoute = match ? match[1].toLowerCase() : 'console';
-        routeLinks(nativeNav).forEach(function (link) {
-            var linkMatch = (link.getAttribute('href') || '').match(ROUTE_PATTERN);
-            var isActive = Boolean(linkMatch) && linkMatch[1].toLowerCase() === currentRoute;
-            link.classList.add('xpc-server-nav-link');
-            link.classList.toggle('xpc-server-nav-active', isActive);
-        });
+        nativeNav.classList.add('xpc-server-nav-hidden');
+        var rect = nativeNav.getBoundingClientRect();
+        var root = renderServerMenu(nativeNav);
+        root.style.top = (rect.top + window.pageYOffset) + 'px';
+        root.style.left = (rect.left + window.pageXOffset + 10) + 'px';
     }
 
-    // Wrappers that scroll sideways around the nav would keep the tabs in a single row.
-    function freeScrollAncestors(element) {
-        var node = element.parentElement;
-        for (var depth = 0; node && node !== document.body && node.id !== 'app' && depth < 4; depth++, node = node.parentElement) {
-            var overflowX = window.getComputedStyle(node).overflowX;
-            if (overflowX === 'auto' || overflowX === 'scroll') node.classList.add('xpc-nav-scroll-free');
-        }
+    // Grey panels on server pages (e.g. the Network chart box) become light comic paper.
+    // Dark surfaces such as the console are left alone.
+    function softenGreyPanels() {
+        var root = document.getElementById('app');
+        if (!root) return;
+        Array.prototype.forEach.call(root.querySelectorAll('div, section, aside'), function (node) {
+            if (node.__xpcSoftChecked) return;
+            node.__xpcSoftChecked = true;
+            var match = window.getComputedStyle(node).backgroundColor.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/);
+            if (!match || (match[4] !== undefined && parseFloat(match[4]) < 0.5)) return;
+            var r = +match[1], g = +match[2], b = +match[3];
+            var spread = Math.max(r, g, b) - Math.min(r, g, b);
+            var average = (r + g + b) / 3;
+            if (spread <= 28 && average >= 60 && average <= 160) node.classList.add('xpc-soft-panel');
+        });
     }
 
     // Find the full-width client top bar (logo, search, server list, account) and give it comic styling.
@@ -297,6 +381,7 @@
         });
 
         markServerNavigation();
+        softenGreyPanels();
         fixFileManagerControls();
     }
 
@@ -551,6 +636,7 @@
         applySettings();
         addAdminMenu();
         markServerWidgets();
+        if (!isServerPage()) removeServerMenu();
         markClientTopbar();
         if (!document.body.classList.contains('skin-blue')) applyBrandLogo();
     }
@@ -587,4 +673,5 @@
     });
     window.addEventListener('xpc:locationchange', refresh);
     window.addEventListener('load', refresh);
+    window.addEventListener('resize', refresh);
 }());
