@@ -529,10 +529,22 @@
         if (!root) return;
 
         var rows = root.querySelectorAll('[class*="file_row"], [class*="file-row"]');
+        var fileListParents = [];
         Array.prototype.forEach.call(rows, function (row) {
             row.classList.add('xpc-file-row');
             var details = row.querySelector('[class*="details"]');
             if (details) details.classList.add('xpc-file-details');
+            // The parent containing the repeated file rows is the full list area.
+            // Mark that existing React node instead of inserting a wrapper (which
+            // could disturb React's DOM reconciliation).
+            var listParent = row.parentElement;
+            if (listParent && fileListParents.indexOf(listParent) === -1) {
+                fileListParents.push(listParent);
+            }
+        });
+        fileListParents.forEach(function (parent) {
+            var directRows = parent.querySelectorAll(':scope > [class*="file_row"], :scope > [class*="file-row"]');
+            if (directRows.length >= 2) parent.classList.add('xpc-file-list-panel');
         });
 
         // Breadcrumbs contain the fixed "home / container" trail in Pterodactyl.
