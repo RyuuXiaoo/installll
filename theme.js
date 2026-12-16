@@ -373,6 +373,19 @@
         var root = document.getElementById('app');
         if (!root) return;
         Array.prototype.forEach.call(root.querySelectorAll('button'), function (button) {
+            var label = (button.textContent || '').trim().toLowerCase();
+            if (label === 'start') {
+                button.classList.add('xpc-power-start');
+                return;
+            }
+            if (label === 'restart') {
+                button.classList.add('xpc-power-restart');
+                return;
+            }
+            if (label === 'stop' || label === 'kill') {
+                button.classList.add('xpc-power-stop');
+                return;
+            }
             var text = parseColor(window.getComputedStyle(button).color);
             var textLight = Boolean(text) && luminance(text) > 0.6;
             var behind = effectiveBackground(button);

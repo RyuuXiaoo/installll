@@ -3361,3 +3361,137 @@ body:not(.skin-blue).xpc-network-page #app h3 {
     color: #101b2a !important;
     opacity: 1 !important;
 }
+
+
+/* =========================================================================
+   XS-PEDIA COMIC v1.5.6 — HOTFIX PATCH
+   ========================================================================= */
+
+/* 1. HEADER TOPBAR PUTIH SOLID & MENGIKUTI WARNA AKSEN SISTEM */
+body:not(.skin-blue) .xpc-comic-topbar,
+body:not(.skin-blue) #app > div > div:first-child:has(.font-header) {
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    border-bottom: 3px solid var(--xpc-blue, #2864e8) !important;
+    box-shadow: 0 4px 0 #111827 !important;
+    opacity: 1 !important;
+}
+
+body:not(.skin-blue) .xpc-comic-topbar .font-header,
+body:not(.skin-blue) .xpc-comic-topbar a.xpc-brand-link {
+    color: var(--xpc-blue, #2864e8) !important;
+    text-shadow: 1px 1px 0 #111827 !important;
+}
+
+body:not(.skin-blue) .xpc-comic-topbar svg {
+    color: #111827 !important;
+}
+
+/* 2. PERBAIKI AREA HITAM / GELAP (Startup Command, Server ID, Node Badge) */
+body:not(.skin-blue).xpc-server-page #app [class*="TitledGreyBox"] pre,
+body:not(.skin-blue).xpc-server-page #app [class*="TitledGreyBox"] code,
+body:not(.skin-blue).xpc-server-page #app [class*="startup"] pre,
+body:not(.skin-blue).xpc-server-page #app [class*="startup"] code {
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    color: #111827 !important;
+    -webkit-text-fill-color: #111827 !important;
+    border: 2.5px solid #111827 !important;
+    border-radius: 10px !important;
+    box-shadow: 0 3px 0 #111827 !important;
+    text-shadow: none !important;
+}
+
+body:not(.skin-blue).xpc-server-page #app [class*="TitledGreyBox"] pre *,
+body:not(.skin-blue).xpc-server-page #app [class*="TitledGreyBox"] code * {
+    background: transparent !important;
+    color: #111827 !important;
+    -webkit-text-fill-color: #111827 !important;
+}
+
+/* Header Card (SFTP DETAILS, STARTUP COMMAND, dll) ikuti warna sistem */
+body:not(.skin-blue).xpc-server-page #app [class*="TitledGreyBox"] > div:first-child {
+    background: var(--xpc-accent-gradient, var(--xpc-blue, #2864e8)) !important;
+    border-bottom: 2.5px solid #111827 !important;
+}
+
+body:not(.skin-blue).xpc-server-page #app [class*="TitledGreyBox"] > div:first-child p {
+    color: #ffffff !important;
+    text-shadow: 1px 1px 0 #111827 !important;
+}
+
+/* 3. TOMBOL POWER: START (BIRU), RESTART (ABU-ABU), STOP (MERAH) */
+body:not(.skin-blue).xpc-server-page #app div:has(> button:nth-child(3)) button:nth-child(1),
+body:not(.skin-blue).xpc-server-page #app button.xpc-power-start {
+    background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%) !important;
+    color: #ffffff !important;
+    border: 2.5px solid #111827 !important;
+    box-shadow: 0 4px 0 #111827 !important;
+    text-shadow: 1px 1px 0 #111827 !important;
+}
+
+body:not(.skin-blue).xpc-server-page #app div:has(> button:nth-child(3)) button:nth-child(2),
+body:not(.skin-blue).xpc-server-page #app button.xpc-power-restart {
+    background: linear-gradient(180deg, #9ca3af 0%, #4b5563 100%) !important;
+    color: #ffffff !important;
+    border: 2.5px solid #111827 !important;
+    box-shadow: 0 4px 0 #111827 !important;
+    text-shadow: 1px 1px 0 #111827 !important;
+}
+
+body:not(.skin-blue).xpc-server-page #app div:has(> button:nth-child(3)) button:nth-child(3),
+body:not(.skin-blue).xpc-server-page #app button.xpc-power-stop {
+    background: linear-gradient(180deg, #ef4444 0%, #b91c1c 100%) !important;
+    color: #ffffff !important;
+    border: 2.5px solid #111827 !important;
+    box-shadow: 0 4px 0 #111827 !important;
+    text-shadow: 1px 1px 0 #111827 !important;
+}
+
+body:not(.skin-blue).xpc-server-page #app button.xpc-power-start:active,
+body:not(.skin-blue).xpc-server-page #app button.xpc-power-restart:active,
+body:not(.skin-blue).xpc-server-page #app button.xpc-power-stop:active {
+    transform: translateY(3px) !important;
+    box-shadow: 0 1px 0 #111827 !important;
+}
+
+/* 4. TAB NETWORK: SEMUA KOTAK (HOSTNAME, PORT, NOTES, PRIMARY) JADI 3D */
+body:not(.skin-blue).xpc-network-page #app [class*="GreyRowBox"],
+body:not(.skin-blue).xpc-network-page #app [class*="ContentBox"] > div > div {
+    background: #ffffff !important;
+    border: 2.5px solid #111827 !important;
+    border-radius: 14px !important;
+    box-shadow: 0 4px 0 #111827 !important;
+}
+
+body:not(.skin-blue).xpc-network-page #app code,
+body:not(.skin-blue).xpc-network-page #app textarea,
+body:not(.skin-blue).xpc-network-page #app input {
+    background: #ffffff !important;
+    color: #111827 !important;
+    -webkit-text-fill-color: #111827 !important;
+    border: 2.5px solid #111827 !important;
+    border-radius: 10px !important;
+    box-shadow: 0 3px 0 #111827 !important;
+    padding: 6px 10px !important;
+}
+
+/* 5. TAB FILES: PERKECIL KOTAK BARIS FILE & FOLDER AGAR RINGKAS */
+body:not(.skin-blue).xpc-files-page #app .xpc-file-row,
+body:not(.skin-blue).xpc-files-page #app [class*="fileRow"],
+body:not(.skin-blue).xpc-files-page #app [class*="file_row"] {
+    padding: 6px 12px !important;
+    min-height: 44px !important;
+    margin-bottom: 8px !important;
+    border-radius: 11px !important;
+    border-width: 2px !important;
+    box-shadow: 0 3px 0 #111827 !important;
+    max-width: 100% !important;
+}
+
+body:not(.skin-blue).xpc-files-page #app .xpc-file-row [class*="details"],
+body:not(.skin-blue).xpc-files-page #app [class*="fileRow"] [class*="details"] {
+    padding-top: 2px !important;
+    padding-bottom: 2px !important;
+    font-size: 13px !important;
+}
