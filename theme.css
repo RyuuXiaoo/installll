@@ -3174,3 +3174,190 @@ body.skin-blue .sidebar-menu > li.menu-open > a {
     text-shadow: 1.5px 1.5px 0 #101b2a !important;
     background: linear-gradient(180deg, rgba(255,255,255,0.24) 0%, rgba(255,255,255,0) 50%), var(--xpc-accent-gradient) !important;
 }
+
+
+/* =========================================================================
+   XS-PEDIA COMIC v1.5.5 — HOTFIX STABILITAS & 3D
+   (Startup Command / Kotak Hitam, Activity Log, Files 3D, Console Log, Network)
+   ========================================================================= */
+
+/* 1. FIX AREA HITAM (Startup Command, Blok Kode, Kotak Gelap) */
+body:not(.skin-blue).xpc-server-page #app .bg-black,
+body:not(.skin-blue).xpc-server-page #app .bg-neutral-900,
+body:not(.skin-blue).xpc-server-page #app .bg-neutral-950,
+body:not(.skin-blue).xpc-server-page #app .bg-gray-900,
+body:not(.skin-blue).xpc-server-page #app .bg-gray-950,
+body:not(.skin-blue).xpc-server-page #app [class*="TitledGreyBox"] .bg-black,
+body:not(.skin-blue).xpc-server-page #app [class*="TitledGreyBox"] pre,
+body:not(.skin-blue).xpc-server-page #app [class*="TitledGreyBox"] code {
+    background: #131d2b !important;
+    background-color: #131d2b !important;
+    color: #f8fafc !important;
+    -webkit-text-fill-color: #f8fafc !important;
+    border: 2.5px solid #101b2a !important;
+    border-radius: 12px !important;
+    box-shadow:
+        0 4px 0 #101b2a,
+        inset 0 2px 4px rgba(0, 0, 0, 0.45) !important;
+    opacity: 1 !important;
+}
+
+body:not(.skin-blue).xpc-server-page #app .bg-black *,
+body:not(.skin-blue).xpc-server-page #app .bg-neutral-900 *,
+body:not(.skin-blue).xpc-server-page #app .bg-neutral-950 *,
+body:not(.skin-blue).xpc-server-page #app [class*="TitledGreyBox"] pre *,
+body:not(.skin-blue).xpc-server-page #app [class*="TitledGreyBox"] code * {
+    color: #f8fafc !important;
+    -webkit-text-fill-color: #f8fafc !important;
+    opacity: 1 !important;
+}
+
+/* 2. FIX TAB ACTIVITY -> Semua Teks Gelap Tajam + Kartu 3D Berjarak */
+body:not(.skin-blue).xpc-activity-page #app [class*="ContentBox"] > div > div,
+body:not(.skin-blue).xpc-activity-page #app div[class*="grid"] > div.flex,
+body:not(.skin-blue) #app div:has(> div > img[src*="gravatar"]),
+body:not(.skin-blue) #app div:has(> div > div > svg + span):has(span[title]) {
+    background: linear-gradient(180deg, #ffffff 0%, #eff6ff 100%) !important;
+    border: 2.5px solid #101b2a !important;
+    border-radius: 14px !important;
+    margin-bottom: 12px !important;
+    padding: 12px 14px !important;
+    box-shadow:
+        0 4px 0 #101b2a,
+        0 6px 12px rgba(10, 20, 35, 0.16) !important;
+    opacity: 1 !important;
+}
+
+body:not(.skin-blue).xpc-activity-page #app *,
+body:not(.skin-blue) #app div:has(> div > img[src*="gravatar"]) * {
+    color: #101b2a !important;
+    -webkit-text-fill-color: #101b2a !important;
+    opacity: 1 !important;
+    text-shadow: none !important;
+}
+
+body:not(.skin-blue).xpc-activity-page #app strong,
+body:not(.skin-blue).xpc-activity-page #app code,
+body:not(.skin-blue).xpc-activity-page #app a,
+body:not(.skin-blue).xpc-activity-page #app span[class*="font-mono"],
+body:not(.skin-blue) #app div:has(> div > img[src*="gravatar"]) strong,
+body:not(.skin-blue) #app div:has(> div > img[src*="gravatar"]) code {
+    color: #1d4ed8 !important;
+    -webkit-text-fill-color: #1d4ed8 !important;
+    font-weight: 800 !important;
+}
+
+/* 3. FIX TAB FILES -> Item File & Folder Menjadi Kartu 3D Komik Terpisah & Berjarak */
+body:not(.skin-blue).xpc-files-page #app div:has(> div > a[href*="/files/edit"]),
+body:not(.skin-blue).xpc-files-page #app div:has(> a[href*="/files#"]),
+body:not(.skin-blue).xpc-files-page #app .xpc-file-list-panel {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 4px 0 !important;
+}
+
+body:not(.skin-blue).xpc-files-page #app div:has(> a[href*="/files/edit"]),
+body:not(.skin-blue).xpc-files-page #app div:has(> a[href*="/files#"]),
+body:not(.skin-blue).xpc-files-page #app div[class*="style_file_row"],
+body:not(.skin-blue).xpc-files-page #app .xpc-file-row {
+    display: flex !important;
+    align-items: center !important;
+    background: linear-gradient(180deg, #ffffff 0%, #ebf3ff 100%) !important;
+    background-image:
+        radial-gradient(circle, rgba(40, 100, 232, 0.12) 1.1px, transparent 1.5px),
+        linear-gradient(180deg, #ffffff 0%, #ebf3ff 100%) !important;
+    background-size: 16px 16px, auto !important;
+    border: 2.5px solid #101b2a !important;
+    border-radius: 14px !important;
+    margin-bottom: 12px !important;
+    padding: 8px 12px !important;
+    min-height: 50px !important;
+    box-shadow:
+        0 4px 0 #101b2a,
+        0 6px 10px rgba(10, 20, 35, 0.18),
+        inset 0 2px 0 #ffffff !important;
+    transform: translateY(-1px) !important;
+    transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease !important;
+}
+
+body:not(.skin-blue).xpc-files-page #app div:has(> a[href*="/files/edit"]):hover,
+body:not(.skin-blue).xpc-files-page #app div:has(> a[href*="/files#"]):hover,
+body:not(.skin-blue).xpc-files-page #app div[class*="style_file_row"]:hover,
+body:not(.skin-blue).xpc-files-page #app .xpc-file-row:hover {
+    background: linear-gradient(180deg, #fff8cc 0%, #ffe66d 100%) !important;
+    transform: translateY(-2px) !important;
+    box-shadow:
+        0 5px 0 #101b2a,
+        0 8px 14px rgba(10, 20, 35, 0.24) !important;
+}
+
+body:not(.skin-blue).xpc-files-page #app div:has(> a[href*="/files/edit"]) *,
+body:not(.skin-blue).xpc-files-page #app div:has(> a[href*="/files#"]) * {
+    color: #101b2a !important;
+    opacity: 1 !important;
+}
+
+/* 4. FIX CONSOLE LOG -> Bingkai Terminal Hitam 3D Komik + Input Command 3D */
+body:not(.skin-blue).xpc-server-page #app div:has(> div > .xterm),
+body:not(.skin-blue).xpc-server-page #app div:has(> .xterm),
+body:not(.skin-blue).xpc-server-page #app .xterm-viewport {
+    border-radius: 14px !important;
+}
+
+body:not(.skin-blue).xpc-server-page #app div:has(> div > .xterm) {
+    background: #111820 !important;
+    border: 3.5px solid #101b2a !important;
+    border-radius: 18px !important;
+    padding: 8px !important;
+    margin-bottom: 14px !important;
+    box-shadow:
+        0 6px 0 #101b2a,
+        0 10px 20px rgba(0, 0, 0, 0.35) !important;
+}
+
+body:not(.skin-blue).xpc-server-page #app div:has(> div > .xterm) input,
+body:not(.skin-blue).xpc-server-page #app input[placeholder*="command" i] {
+    background: #ffffff !important;
+    color: #101b2a !important;
+    -webkit-text-fill-color: #101b2a !important;
+    border: 2.5px solid #101b2a !important;
+    border-radius: 12px !important;
+    margin-top: 8px !important;
+    box-shadow: 0 3px 0 #101b2a !important;
+}
+
+/* 5. FIX TAB NETWORK -> Kartu Alokasi IP, Port, Notes & Tombol 3D Komik Berjarak */
+body:not(.skin-blue).xpc-network-page #app [class*="TitledGreyBox"],
+body:not(.skin-blue).xpc-network-page #app [class*="ContentBox"] > div > div:has(code),
+body:not(.skin-blue).xpc-network-page #app [class*="ContentBox"] > div > div:has(textarea) {
+    background: linear-gradient(180deg, #ffffff 0%, #eef5ff 100%) !important;
+    border: 3px solid #101b2a !important;
+    border-radius: 16px !important;
+    margin-bottom: 16px !important;
+    padding: 14px !important;
+    box-shadow:
+        0 5px 0 #101b2a,
+        0 8px 16px rgba(10, 20, 35, 0.2),
+        inset 0 2px 0 #ffffff !important;
+}
+
+body:not(.skin-blue).xpc-network-page #app code {
+    background: #e2e8f0 !important;
+    color: #101b2a !important;
+    -webkit-text-fill-color: #101b2a !important;
+    border: 2px solid #101b2a !important;
+    border-radius: 8px !important;
+    padding: 3px 8px !important;
+    font-weight: 900 !important;
+    box-shadow: 0 2px 0 #101b2a !important;
+}
+
+body:not(.skin-blue).xpc-network-page #app p,
+body:not(.skin-blue).xpc-network-page #app span,
+body:not(.skin-blue).xpc-network-page #app label,
+body:not(.skin-blue).xpc-network-page #app h2,
+body:not(.skin-blue).xpc-network-page #app h3 {
+    color: #101b2a !important;
+    opacity: 1 !important;
+}

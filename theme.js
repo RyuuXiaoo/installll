@@ -95,12 +95,15 @@
     function applyPageClasses() {
         var body = document.body;
         if (!body) return;
+        var path = window.location.pathname || '';
         var clientPage = !body.classList.contains('skin-blue');
         body.classList.toggle('xpc-client-page', clientPage);
         body.classList.toggle('xpc-login-page', clientPage && isLoginPage());
         body.classList.toggle('xpc-server-page', clientPage && isServerPage());
         body.classList.toggle('xpc-server-list-page', clientPage && isServerListPage());
         body.classList.toggle('xpc-files-page', clientPage && isFilesPage());
+        body.classList.toggle('xpc-activity-page', clientPage && /\/server\/[^/]+\/activity/i.test(path));
+        body.classList.toggle('xpc-network-page', clientPage && /\/server\/[^/]+\/network/i.test(path));
         applyWallpaperSurface();
     }
 
