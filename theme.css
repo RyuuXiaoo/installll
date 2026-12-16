@@ -2413,3 +2413,154 @@ body.xpc-files-page #app [class*="fileRow"] [class*="details"] {
         box-shadow: 3px 3px 0 #111c2b !important;
     }
 }
+
+
+/* =========================================================================
+   XS-PEDIA COMIC v1.4.9 — 3D NAVBAR & SERVER TAB BUTTONS
+   ========================================================================= */
+
+/* 1. Tombol Ikon Pojok Kanan Topbar (Search, Server List, Account, Logout) */
+body:not(.skin-blue) .xpc-comic-topbar a:not(.font-header):not(.xpc-brand-link),
+body:not(.skin-blue) .xpc-comic-topbar button {
+    position: relative !important;
+    width: 38px !important;
+    min-width: 38px !important;
+    height: 36px !important;
+    min-height: 36px !important;
+    border: 2.5px solid #101b2a !important;
+    border-radius: 12px !important;
+    background: linear-gradient(180deg, rgba(255,255,255,0.28) 0%, rgba(255,255,255,0) 48%), var(--xpc-accent-gradient) !important;
+    box-shadow:
+        0 4px 0 #0d1624,
+        0 6px 10px rgba(0, 0, 0, 0.35),
+        inset 0 2px 1px rgba(255, 255, 255, 0.45),
+        inset 0 -2px 2px rgba(10, 20, 35, 0.35) !important;
+    transform: translateY(-2px) !important;
+    transition: transform 0.12s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.12s ease, filter 0.12s ease !important;
+}
+
+body:not(.skin-blue) .xpc-comic-topbar a:not(.font-header):not(.xpc-brand-link):hover,
+body:not(.skin-blue) .xpc-comic-topbar button:hover {
+    color: #152338 !important;
+    background: linear-gradient(180deg, #fff5b8 0%, #ffd83b 100%) !important;
+    transform: translateY(-3px) !important;
+    box-shadow:
+        0 5px 0 #0d1624,
+        0 8px 14px rgba(0, 0, 0, 0.4),
+        inset 0 2px 1px rgba(255, 255, 255, 0.7) !important;
+    filter: brightness(1.04) !important;
+}
+
+body:not(.skin-blue) .xpc-comic-topbar a:not(.font-header):not(.xpc-brand-link):active,
+body:not(.skin-blue) .xpc-comic-topbar button:active {
+    transform: translateY(2px) !important;
+    box-shadow:
+        0 1px 0 #0d1624,
+        0 2px 4px rgba(0, 0, 0, 0.3),
+        inset 0 2px 3px rgba(10, 20, 35, 0.45) !important;
+}
+
+body:not(.skin-blue) .xpc-comic-topbar a[aria-current="page"]:not(.font-header):not(.xpc-brand-link),
+body:not(.skin-blue) .xpc-comic-topbar a.active:not(.font-header):not(.xpc-brand-link) {
+    color: #101b2a !important;
+    background: linear-gradient(180deg, #fff5b8 0%, #ffd02f 100%) !important;
+}
+
+/* 2. Tombol Menu Server Drawer Trigger (Hamburger Menu di Kiri Atas Server) */
+body:not(.skin-blue) .xpc-server-menu-trigger {
+    border: 2.5px solid #101b2a !important;
+    border-radius: 12px !important;
+    background: linear-gradient(180deg, rgba(255,255,255,0.28) 0%, rgba(255,255,255,0) 48%), var(--xpc-accent-gradient) !important;
+    box-shadow:
+        0 4px 0 #0d1624,
+        0 6px 10px rgba(0, 0, 0, 0.28),
+        inset 0 2px 1px rgba(255, 255, 255, 0.45),
+        inset 0 -2px 2px rgba(10, 20, 35, 0.35) !important;
+    transform: translateY(-2px) !important;
+    transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease !important;
+}
+
+body:not(.skin-blue) .xpc-server-menu-trigger:hover {
+    transform: translateY(-3px) !important;
+    box-shadow:
+        0 5px 0 #0d1624,
+        0 8px 14px rgba(0, 0, 0, 0.34),
+        inset 0 2px 1px rgba(255, 255, 255, 0.6) !important;
+    filter: brightness(1.05) !important;
+}
+
+body:not(.skin-blue) .xpc-server-menu-trigger:active {
+    transform: translateY(2px) !important;
+    box-shadow:
+        0 1px 0 #0d1624,
+        inset 0 2px 3px rgba(10, 20, 35, 0.45) !important;
+}
+
+/* 3. Barisan Tab Menu Server Bawaan (Console, Files, Databases, Schedules, dst.) */
+body:not(.skin-blue) #app div[class*="SubNavigation"] > div,
+body:not(.skin-blue) #app nav[class*="SubNavigation"] > div {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    padding: 8px 12px !important;
+    overflow-x: auto !important;
+}
+
+body:not(.skin-blue) #app div[class*="SubNavigation"] a,
+body:not(.skin-blue) #app nav[class*="SubNavigation"] a {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    height: 36px !important;
+    padding: 0 14px !important;
+    margin: 2px 0 5px !important;
+    color: #152338 !important;
+    font-weight: 900 !important;
+    font-size: 13px !important;
+    letter-spacing: 0.02em !important;
+    text-decoration: none !important;
+    white-space: nowrap !important;
+    background: linear-gradient(180deg, #ffffff 0%, #e6eef8 100%) !important;
+    border: 2.5px solid #101b2a !important;
+    border-bottom-width: 2.5px !important;
+    border-radius: 11px !important;
+    box-shadow:
+        0 4px 0 #101b2a,
+        0 5px 8px rgba(12, 22, 36, 0.22),
+        inset 0 2px 0 #ffffff !important;
+    transform: translateY(-1px) !important;
+    transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease !important;
+}
+
+body:not(.skin-blue) #app div[class*="SubNavigation"] a:hover,
+body:not(.skin-blue) #app nav[class*="SubNavigation"] a:hover {
+    color: #101b2a !important;
+    background: linear-gradient(180deg, #fff5b8 0%, #ffd83b 100%) !important;
+    transform: translateY(-2px) !important;
+    box-shadow:
+        0 5px 0 #101b2a,
+        0 7px 12px rgba(12, 22, 36, 0.28),
+        inset 0 2px 0 rgba(255, 255, 255, 0.8) !important;
+}
+
+body:not(.skin-blue) #app div[class*="SubNavigation"] a.active,
+body:not(.skin-blue) #app div[class*="SubNavigation"] a[aria-current="page"],
+body:not(.skin-blue) #app nav[class*="SubNavigation"] a.active,
+body:not(.skin-blue) #app nav[class*="SubNavigation"] a[aria-current="page"] {
+    color: #ffffff !important;
+    text-shadow: 1px 1px 0 #101b2a !important;
+    background: linear-gradient(180deg, rgba(255,255,255,0.25) 0%, rgba(255,255,255,0) 50%), var(--xpc-accent-gradient) !important;
+    border-color: #101b2a !important;
+    box-shadow:
+        0 4px 0 #0b1420,
+        0 6px 10px rgba(12, 22, 36, 0.3),
+        inset 0 2px 1px rgba(255, 255, 255, 0.45) !important;
+}
+
+body:not(.skin-blue) #app div[class*="SubNavigation"] a:active,
+body:not(.skin-blue) #app nav[class*="SubNavigation"] a:active {
+    transform: translateY(2px) !important;
+    box-shadow:
+        0 1px 0 #101b2a,
+        inset 0 2px 3px rgba(12, 22, 36, 0.35) !important;
+}
