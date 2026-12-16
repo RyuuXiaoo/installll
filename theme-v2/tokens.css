@@ -646,3 +646,71 @@ body:not(.skin-blue) #app input[type="checkbox"] {
         background-size: 16px 16px, auto !important;
     }
 }
+
+
+/* XS-PEDIA COMIC 1.4.5 — outer comic frame around the COMPLETE file list.
+   The wrapper is the existing Pterodactyl list parent, marked by theme.js. */
+body:not(.skin-blue).xpc-files-page #app .xpc-file-list-panel {
+    box-sizing: border-box !important;
+    display: flow-root !important;
+    width: 100% !important;
+    margin: 12px 0 20px !important;
+    padding: 12px !important;
+    background-color: rgba(246, 250, 255, .96) !important;
+    background-image:
+        radial-gradient(circle, rgba(45, 101, 157, .15) 1.35px, transparent 1.7px),
+        linear-gradient(145deg, rgba(255,255,255,.8), rgba(232,242,255,.7)) !important;
+    background-size: 18px 18px, auto !important;
+    border: 3px solid #101b2a !important;
+    border-radius: 21px !important;
+    box-shadow: 6px 6px 0 #101b2a, 0 10px 24px rgba(8, 20, 36, .20) !important;
+    position: relative !important;
+    isolation: isolate !important;
+}
+body:not(.skin-blue).xpc-files-page #app .xpc-file-list-panel::before {
+    content: "" !important;
+    position: absolute !important;
+    inset: 5px !important;
+    border: 1px dashed rgba(35, 75, 115, .25) !important;
+    border-radius: 14px !important;
+    pointer-events: none !important;
+    z-index: -1 !important;
+}
+body:not(.skin-blue).xpc-files-page #app .xpc-file-list-panel > .xpc-file-row,
+body:not(.skin-blue).xpc-files-page #app .xpc-file-list-panel > [class*="file_row"],
+body:not(.skin-blue).xpc-files-page #app .xpc-file-list-panel > [class*="file-row"] {
+    margin: 0 0 9px !important;
+    border: 2px solid #101b2a !important;
+    border-radius: 12px !important;
+    box-shadow: 3px 3px 0 #101b2a !important;
+    background-color: rgba(255,255,255,.98) !important;
+    background-image: radial-gradient(circle, rgba(54,112,166,.12) 1.2px, transparent 1.55px) !important;
+    background-size: 17px 17px !important;
+}
+body:not(.skin-blue).xpc-files-page #app .xpc-file-list-panel > .xpc-file-row:last-child,
+body:not(.skin-blue).xpc-files-page #app .xpc-file-list-panel > [class*="file_row"]:last-child,
+body:not(.skin-blue).xpc-files-page #app .xpc-file-list-panel > [class*="file-row"]:last-child {
+    margin-bottom: 0 !important;
+}
+body:not(.skin-blue).xpc-files-page #app .xpc-file-list-panel .xpc-file-details,
+body:not(.skin-blue).xpc-files-page #app .xpc-file-list-panel .xpc-file-details * {
+    color: #17283d !important;
+    font-weight: 900 !important;
+    text-shadow: none !important;
+}
+@media (max-width: 640px) {
+    body:not(.skin-blue).xpc-files-page #app .xpc-file-list-panel {
+        margin-top: 10px !important;
+        padding: 9px !important;
+        border-width: 3px !important;
+        border-radius: 17px !important;
+        box-shadow: 4px 4px 0 #101b2a, 0 7px 18px rgba(8,20,36,.18) !important;
+    }
+    body:not(.skin-blue).xpc-files-page #app .xpc-file-list-panel > .xpc-file-row,
+    body:not(.skin-blue).xpc-files-page #app .xpc-file-list-panel > [class*="file_row"],
+    body:not(.skin-blue).xpc-files-page #app .xpc-file-list-panel > [class*="file-row"] {
+        margin-bottom: 8px !important;
+        border-radius: 10px !important;
+        box-shadow: 2px 2px 0 #101b2a !important;
+    }
+}
