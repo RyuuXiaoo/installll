@@ -3495,3 +3495,141 @@ body:not(.skin-blue).xpc-files-page #app [class*="fileRow"] [class*="details"] {
     padding-bottom: 2px !important;
     font-size: 13px !important;
 }
+
+
+/* =========================================================================
+   XS-PEDIA COMIC v1.5.7 — FONT STABILITY, OVERFLOW FIX, NETWORK 3D & POWER
+   ========================================================================= */
+
+/* 1. STABILISASI FONT SELURUH PANEL (KONSISTEN & TIDAK BERUBAH-UBAH) */
+:root {
+    --xpc-font-sans: "Trebuchet MS", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    --xpc-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+}
+
+html,
+body,
+body:not(.skin-blue),
+body.skin-blue,
+#app,
+.xpc-server-menu-root,
+.xpc-server-drawer {
+    font-family: var(--xpc-font-sans) !important;
+    font-size: 14px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+}
+
+body:not(.skin-blue) code,
+body:not(.skin-blue) pre,
+body:not(.skin-blue) [class*="font-mono"],
+body.skin-blue code,
+body.skin-blue pre {
+    font-family: var(--xpc-font-mono) !important;
+    font-size: 12.5px !important;
+    line-height: 1.45 !important;
+}
+
+/* 2. PERBAIKI TEKS YANG KELUAR / TERPOTONG DI KARTU & BLOK KODE */
+body:not(.skin-blue) #app,
+body:not(.skin-blue) #app * {
+    box-sizing: border-box;
+    min-width: 0;
+}
+
+body:not(.skin-blue).xpc-server-page #app [class*="TitledGreyBox"],
+body:not(.skin-blue).xpc-server-page #app [class*="GreyRowBox"],
+body:not(.skin-blue).xpc-server-page #app [class*="ContentBox"],
+body:not(.skin-blue).xpc-server-page #app .bg-neutral-700,
+body:not(.skin-blue).xpc-server-page #app .bg-neutral-800,
+body:not(.skin-blue).xpc-server-page #app .bg-neutral-900,
+body:not(.skin-blue).xpc-server-page #app .bg-gray-700,
+body:not(.skin-blue).xpc-server-page #app .bg-gray-800,
+body:not(.skin-blue).xpc-server-page #app .bg-gray-900 {
+    max-width: 100% !important;
+    overflow: hidden !important;
+}
+
+body:not(.skin-blue).xpc-server-page #app pre,
+body:not(.skin-blue).xpc-server-page #app code,
+body:not(.skin-blue).xpc-server-page #app p,
+body:not(.skin-blue).xpc-server-page #app span,
+body:not(.skin-blue).xpc-server-page #app label,
+body:not(.skin-blue).xpc-server-page #app div {
+    max-width: 100%;
+    overflow-wrap: anywhere !important;
+    word-break: break-word !important;
+}
+
+body:not(.skin-blue).xpc-server-page #app pre {
+    white-space: pre-wrap !important;
+    overflow-x: auto !important;
+    padding: 10px 12px !important;
+}
+
+/* 3. KOTAK 3D PENUH UNTUK BAGIAN NETWORK (SEPERTI CPU LOAD & MEMORY) */
+body:not(.skin-blue).xpc-server-page #app .xpc-chart-card,
+body:not(.skin-blue).xpc-server-page #app .xpc-metric-card,
+body:not(.skin-blue).xpc-server-page #app div:has(> div > svg.recharts-surface),
+body:not(.skin-blue).xpc-server-page #app div:has(> canvas) {
+    background: linear-gradient(180deg, #ffffff 0%, #eef6ff 100%) !important;
+    border: 3px solid #101b2a !important;
+    border-left: 7px solid var(--xpc-blue, #2864e8) !important;
+    border-radius: 16px !important;
+    padding: 12px !important;
+    margin-bottom: 16px !important;
+    box-shadow:
+        0 5px 0 #101b2a,
+        0 8px 14px rgba(10, 20, 35, 0.2),
+        inset 0 2px 0 #ffffff !important;
+    overflow: hidden !important;
+}
+
+body:not(.skin-blue).xpc-server-page #app div:has(> div > svg.recharts-surface) > div,
+body:not(.skin-blue).xpc-server-page #app div:has(> canvas) > div {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+}
+
+/* 4. TOMBOL POWER PERMANEN: START BIRU, RESTART ABU, STOP MERAH */
+body:not(.skin-blue).xpc-server-page #app button.xpc-power-start,
+body:not(.skin-blue).xpc-server-page #app [class*="PowerControls"] button:first-child,
+body:not(.skin-blue).xpc-server-page #app [class*="power"] button:first-child,
+body:not(.skin-blue).xpc-server-page #app div[class*="flex"] > button:nth-child(1):has(+ button:nth-child(2) + button:nth-child(3)) {
+    background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%) !important;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    border: 2.5px solid #101b2a !important;
+    border-radius: 13px !important;
+    box-shadow: 0 4px 0 #101b2a !important;
+    text-shadow: 1.5px 1.5px 0 #101b2a !important;
+}
+
+body:not(.skin-blue).xpc-server-page #app button.xpc-power-restart,
+body:not(.skin-blue).xpc-server-page #app [class*="PowerControls"] button:nth-child(2),
+body:not(.skin-blue).xpc-server-page #app [class*="power"] button:nth-child(2),
+body:not(.skin-blue).xpc-server-page #app div[class*="flex"] > button:nth-child(2):has(+ button:nth-child(3)) {
+    background: linear-gradient(180deg, #9ca3af 0%, #4b5563 100%) !important;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    border: 2.5px solid #101b2a !important;
+    border-radius: 13px !important;
+    box-shadow: 0 4px 0 #101b2a !important;
+    text-shadow: 1.5px 1.5px 0 #101b2a !important;
+}
+
+body:not(.skin-blue).xpc-server-page #app button.xpc-power-stop,
+body:not(.skin-blue).xpc-server-page #app [class*="PowerControls"] button:last-child,
+body:not(.skin-blue).xpc-server-page #app [class*="power"] button:last-child,
+body:not(.skin-blue).xpc-server-page #app div[class*="flex"] > button:nth-child(3) {
+    background: linear-gradient(180deg, #ef4444 0%, #b91c1c 100%) !important;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    border: 2.5px solid #101b2a !important;
+    border-radius: 13px !important;
+    box-shadow: 0 4px 0 #101b2a !important;
+    text-shadow: 1.5px 1.5px 0 #101b2a !important;
+}
