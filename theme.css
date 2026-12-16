@@ -2789,17 +2789,20 @@ body:not(.skin-blue).xpc-server-page #app .xpc-console-frame {
 }
 
 /* =========================================================================
-   XS-PEDIA COMIC v1.5.3 — REFINEMENT DETAIL SESUAI SCREENSHOT TERBARU:
-   1. Ukuran kotak 3D file/folder lebih ringkas & proporsional (tidak kebesaran),
-      dengan jarak antar kartu yang lega (tidak dempet).
-   2. Semua item file & folder (termasuk .npm, Auto order, function, node_modules,
-      options, session, index.js, main.js) konsisten 3D komik.
-   3. Isi teks / kode di dalam file editor (CodeMirror / Monaco / lines / pre)
-      TIDAK dijadikan kotak 3D (biarkan bersih/rata).
-   4. Tombol: Start = BIRU, Restart = ABU-ABU, Stop = MERAH, New File = BIRU.
+   XS-PEDIA COMIC v1.5.4 — FULL STABILIZATION & 3D REFINEMENT:
+   1. Area hitam / gelap (seperti kotak Startup Command / blok gelap) distabilkan
+      agar kontras & jelas terbaca.
+   2. Tab Activity: background & tiap baris aktivitas diperjelas & dipisahkan
+      dengan kartu 3D komik agar semua teks terbaca jelas.
+   3. Tab Files: daftar file & folder dibuat jadi kartu 3D komik dengan jarak
+      antar baris lega, sedangkan teks di dalam editor file tetap polos.
+   4. Console Log: bingkai terminal & input diselaraskan 3D komik.
+   5. Tab Network: alokasi port / IP / baris jaringan distabilkan jadi kartu 3D
+      komik yang rapi dan berjarak.
+   6. Tombol: Start = BIRU, Restart = ABU-ABU, Stop = MERAH, New File = BIRU.
    ========================================================================= */
 
-/* 1. RESET AGAR BARIS/TEKS DI DALAM FILE EDITOR TIDAK JADI KOTAK 3D */
+/* 0. RESET AGAR BARIS/TEKS DI DALAM FILE EDITOR TIDAK JADI KOTAK 3D */
 body:not(.skin-blue) #app .CodeMirror-line,
 body:not(.skin-blue) #app .CodeMirror-lines > div > pre,
 body:not(.skin-blue) #app .view-line,
@@ -2816,7 +2819,6 @@ body:not(.skin-blue) #app [class*="CodeMirror"] pre {
     min-height: 0 !important;
 }
 
-/* Container editor file tetap rapi tanpa membungkus tiap baris kode jadi kotak 3D */
 body:not(.skin-blue) #app .CodeMirror,
 body:not(.skin-blue) #app .monaco-editor {
     border: 3px solid #101b2a !important;
@@ -2825,24 +2827,80 @@ body:not(.skin-blue) #app .monaco-editor {
     overflow: hidden !important;
 }
 
-/* 2. KOTAK 3D FILE & FOLDER LEBIH KECIL / RINGKAS + JARAK LEGA (TIDAK DEMPET) */
+/* 1. STABILISASI AREA HITAM / GELAP DI SERVER PAGE (Startup Command, dll.) */
+body:not(.skin-blue).xpc-server-page #app .bg-black,
+body:not(.skin-blue).xpc-server-page #app .bg-neutral-950,
+body:not(.skin-blue).xpc-server-page #app .bg-gray-950,
+body:not(.skin-blue).xpc-server-page #app [class*="StartupCommand"] div:not(.xterm):not(.xterm-screen):not(.terminal),
+body:not(.skin-blue).xpc-server-page #app [class*="startup"] pre:not(.xterm *),
+body:not(.skin-blue).xpc-server-page #app [class*="TitledGreyBox"] pre:not(.xterm *) {
+    color: #f8fafc !important;
+    background: #162232 !important;
+    background-image: none !important;
+    border: 2.5px solid #101b2a !important;
+    border-radius: 12px !important;
+    box-shadow: 0 4px 0 #101b2a !important;
+    opacity: 1 !important;
+}
+
+body:not(.skin-blue).xpc-server-page #app [class*="StartupCommand"] *,
+body:not(.skin-blue).xpc-server-page #app [class*="startup"] code,
+body:not(.skin-blue).xpc-server-page #app [class*="startup"] pre {
+    color: #f8fafc !important;
+    opacity: 1 !important;
+}
+
+/* 2. STABILISASI TAB ACTIVITY (SEMUA TEKS JELAS + KARTU 3D BERJARAK) */
+body:not(.skin-blue) #app [class*="ActivityLog"],
+body:not(.skin-blue) #app [class*="activity"] {
+    color: #101b2a !important;
+}
+
+body:not(.skin-blue) #app [class*="ActivityLog"] > div,
+body:not(.skin-blue) #app [class*="ActivityLogItem"],
+body:not(.skin-blue) #app [class*="activity-row"],
+body:not(.skin-blue) #app [class*="activity_row"] {
+    background: linear-gradient(180deg, #ffffff 0%, #f1f7ff 100%) !important;
+    border: 2.5px solid #101b2a !important;
+    border-radius: 14px !important;
+    margin-bottom: 12px !important;
+    padding: 10px 12px !important;
+    box-shadow:
+        0 4px 0 #101b2a,
+        0 6px 12px rgba(10, 20, 35, 0.16) !important;
+    opacity: 1 !important;
+}
+
+body:not(.skin-blue) #app [class*="ActivityLog"] *,
+body:not(.skin-blue) #app [class*="ActivityLogItem"] * {
+    color: #101b2a !important;
+    opacity: 1 !important;
+    text-shadow: none !important;
+}
+
+body:not(.skin-blue) #app [class*="ActivityLog"] a,
+body:not(.skin-blue) #app [class*="ActivityLogItem"] a {
+    color: #1d4ed8 !important;
+    font-weight: 900 !important;
+}
+
+/* 3. TAB FILES: DAFTAR FILE & FOLDER 3D RINGKAS + JARAK LEGA */
 body:not(.skin-blue).xpc-files-page #app .xpc-file-list-panel,
 body:not(.skin-blue).xpc-files-page #app div:has(> .xpc-file-row),
 body:not(.skin-blue).xpc-files-page #app div:has(> [class*="file_row"]),
 body:not(.skin-blue).xpc-files-page #app div:has(> [class*="file-row"]),
 body:not(.skin-blue).xpc-files-page #app div:has(> [class*="fileRow"]) {
-    background: linear-gradient(180deg, rgba(247, 251, 255, 0.94) 0%, rgba(229, 241, 255, 0.94) 100%) !important;
+    background: linear-gradient(180deg, rgba(247, 251, 255, 0.96) 0%, rgba(229, 241, 255, 0.96) 100%) !important;
     border: 2.5px solid #101b2a !important;
     border-radius: 16px !important;
     padding: 12px 10px !important;
     margin-top: 14px !important;
     margin-bottom: 18px !important;
     box-shadow:
-        0 4px 0 #101b2a,
-        0 7px 14px rgba(10, 20, 35, 0.18) !important;
+        0 5px 0 #101b2a,
+        0 8px 16px rgba(10, 20, 35, 0.2) !important;
 }
 
-/* Setiap baris file/folder dibuat lebih compact (tinggi ~48px) & berjarak 12px */
 body:not(.skin-blue).xpc-files-page #app .xpc-file-row,
 body:not(.skin-blue).xpc-files-page #app [class*="file_row"],
 body:not(.skin-blue).xpc-files-page #app [class*="file-row"],
@@ -2856,7 +2914,7 @@ body:not(.skin-blue).xpc-files-page #app .xpc-file-list-panel > a {
     height: auto !important;
     margin-top: 0 !important;
     margin-bottom: 12px !important;
-    padding: 5px 10px !important;
+    padding: 6px 10px !important;
     opacity: 1 !important;
     visibility: visible !important;
     color: #101b2a !important;
@@ -2866,10 +2924,10 @@ body:not(.skin-blue).xpc-files-page #app .xpc-file-list-panel > a {
         linear-gradient(180deg, #ffffff 0%, #ebf3ff 100%) !important;
     background-size: 16px 16px, auto !important;
     border: 2px solid #101b2a !important;
-    border-radius: 11px !important;
+    border-radius: 12px !important;
     box-shadow:
-        0 3px 0 #101b2a,
-        0 4px 7px rgba(10, 20, 35, 0.15),
+        0 4px 0 #101b2a,
+        0 5px 8px rgba(10, 20, 35, 0.16),
         inset 0 1.5px 0 #ffffff !important;
     transform: translateY(-1px) !important;
     transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease !important;
@@ -2882,7 +2940,6 @@ body:not(.skin-blue).xpc-files-page #app [class*="fileRow"]:last-child {
     margin-bottom: 0 !important;
 }
 
-/* Teks & ikon pada baris file/folder tetap jelas */
 body:not(.skin-blue).xpc-files-page #app .xpc-file-row *,
 body:not(.skin-blue).xpc-files-page #app [class*="file_row"] *,
 body:not(.skin-blue).xpc-files-page #app [class*="file-row"] *,
@@ -2913,11 +2970,54 @@ body:not(.skin-blue).xpc-files-page #app .xpc-file-list-panel > a:hover {
     background: linear-gradient(180deg, #fff8cc 0%, #ffe66d 100%) !important;
     transform: translateY(-2px) !important;
     box-shadow:
-        0 4px 0 #101b2a,
-        0 6px 10px rgba(10, 20, 35, 0.2) !important;
+        0 5px 0 #101b2a,
+        0 7px 12px rgba(10, 20, 35, 0.22) !important;
 }
 
-/* 3. JARAK ANTAR TOMBOL & BARIS AKSI DI TAB FILES (Create Directory, Upload, New File) */
+/* 4. CONSOLE LOG: BINGKAI 3D KOMIK + TEKS LOG TETAP JELAS */
+body:not(.skin-blue).xpc-server-page #app [class*="Console"] > div:has(.xterm),
+body:not(.skin-blue).xpc-server-page #app .xpc-console-frame {
+    background: #111820 !important;
+    border: 3px solid #101b2a !important;
+    border-radius: 16px !important;
+    padding: 6px !important;
+    box-shadow:
+        0 5px 0 #101b2a,
+        0 9px 18px rgba(0, 0, 0, 0.32) !important;
+}
+
+body:not(.skin-blue).xpc-server-page #app [class*="Console"] input[placeholder*="command" i],
+body:not(.skin-blue).xpc-server-page #app [class*="Console"] input[type="text"] {
+    margin-top: 10px !important;
+    background: #ffffff !important;
+    color: #101b2a !important;
+    border: 2.5px solid #101b2a !important;
+    border-radius: 12px !important;
+    box-shadow: 0 3px 0 #101b2a !important;
+}
+
+/* 5. TAB NETWORK: KARTU ALOKASI / PORT / IP 3D KOMIK BERJARAK */
+body:not(.skin-blue).xpc-server-page #app [class*="AllocationRow"],
+body:not(.skin-blue).xpc-server-page #app [class*="allocation"] {
+    background: linear-gradient(180deg, #ffffff 0%, #eef5ff 100%) !important;
+    border: 2.5px solid #101b2a !important;
+    border-radius: 14px !important;
+    margin-bottom: 12px !important;
+    padding: 10px 14px !important;
+    box-shadow:
+        0 4px 0 #101b2a,
+        0 6px 12px rgba(10, 20, 35, 0.18) !important;
+    opacity: 1 !important;
+}
+
+body:not(.skin-blue).xpc-server-page #app [class*="AllocationRow"] *,
+body:not(.skin-blue).xpc-server-page #app [class*="allocation"] * {
+    color: #101b2a !important;
+    opacity: 1 !important;
+    text-shadow: none !important;
+}
+
+/* 6. TOMBOL AKSI: NEW FILE = BIRU, START = BIRU, RESTART = ABU-ABU, STOP = MERAH */
 body:not(.skin-blue).xpc-files-page #app .xpc-file-actions,
 body:not(.skin-blue).xpc-files-page #app div:has(> a[href*="/files/new"]) {
     gap: 12px !important;
@@ -2925,12 +3025,6 @@ body:not(.skin-blue).xpc-files-page #app div:has(> a[href*="/files/new"]) {
     margin-bottom: 14px !important;
 }
 
-body:not(.skin-blue).xpc-files-page #app .xpc-file-actions > *,
-body:not(.skin-blue).xpc-files-page #app div:has(> a[href*="/files/new"]) > * {
-    margin: 2px !important;
-}
-
-/* Tombol "New File" -> BIRU 3D TIMBUL */
 body:not(.skin-blue).xpc-files-page #app a[href*="/files/new"],
 body:not(.skin-blue).xpc-files-page #app button:has(a[href*="/files/new"]),
 body:not(.skin-blue).xpc-files-page #app .xpc-file-actions a[href*="/files/new"],
@@ -2957,7 +3051,6 @@ body:not(.skin-blue).xpc-files-page #app .xpc-file-actions a[href*="/files/new"]
     text-shadow: 1.5px 1.5px 0 #0d1f47 !important;
 }
 
-/* 4. TOMBOL POWER: START = BIRU, RESTART = ABU-ABU, STOP = MERAH */
 body:not(.skin-blue).xpc-server-page #app div[class*="PowerControls"],
 body:not(.skin-blue).xpc-server-page #app div[class*="power"] {
     gap: 10px !important;
@@ -3020,14 +3113,14 @@ body:not(.skin-blue).xpc-server-page #app div[class*="power"] button:active {
     box-shadow: 0 1px 0 #101b2a !important;
 }
 
-/* 5. JARAK LEGA ANTAR KARTU / ELEMEN DI HALAMAN SERVER */
+/* 7. JARAK LEGA ANTAR KARTU / ELEMEN DI HALAMAN SERVER */
 body:not(.skin-blue).xpc-server-page #app [class*="TitledGreyBox"],
 body:not(.skin-blue).xpc-server-page #app .xpc-metric-card,
 body:not(.skin-blue).xpc-server-page #app .xpc-chart-card {
     margin-bottom: 16px !important;
 }
 
-/* 6. ADMIN PANEL (body.skin-blue) — 3D KOMIK STABIL & BERJARAK */
+/* 8. ADMIN PANEL (body.skin-blue) — 3D KOMIK STABIL & BERJARAK */
 body.skin-blue .main-header .logo,
 body.skin-blue .main-header .navbar {
     background: linear-gradient(180deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0) 55%), var(--xpc-accent-gradient) !important;
