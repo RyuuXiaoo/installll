@@ -1431,3 +1431,358 @@ body:not(.skin-blue).xpc-server-page a:focus-visible {
     -webkit-overflow-scrolling: touch;
     overscroll-behavior-y: contain;
 }
+
+/* -------------------------------------------------------------------------
+   XS-Pedia Comic v1.3.0: compact server dropdown, visible native uploads,
+   synchronized local appearance on login/list/server pages, and logo upload.
+   ------------------------------------------------------------------------- */
+
+/* Keep the React-owned navigation untouched, but replace the wide tab strip
+   with a compact menu. The original anchors are invoked by the menu at runtime. */
+body:not(.skin-blue) .xpc-server-nav-original {
+    display: none !important;
+}
+
+.xpc-server-menu-root {
+    position: fixed;
+    top: 78px;
+    left: 10px;
+    z-index: 99990;
+    width: 176px;
+    max-width: calc(100vw - 20px);
+    font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+}
+
+.xpc-server-menu-trigger {
+    display: flex !important;
+    align-items: center !important;
+    gap: 9px !important;
+    width: 100% !important;
+    min-height: 42px !important;
+    padding: 6px 9px !important;
+    color: #fff !important;
+    text-align: left !important;
+    background: var(--xpc-accent-gradient) !important;
+    border: 2px solid var(--xpc-ink) !important;
+    border-radius: 11px !important;
+    box-shadow: 3px 3px 0 var(--xpc-ink) !important;
+    cursor: pointer;
+}
+
+.xpc-server-menu-trigger-icon {
+    display: grid;
+    place-items: center;
+    flex: 0 0 26px;
+    width: 26px;
+    height: 26px;
+    color: var(--xpc-blue-dark);
+    background: #fff;
+    border: 1.5px solid var(--xpc-ink);
+    border-radius: 7px;
+    font-size: 16px;
+    line-height: 1;
+}
+
+.xpc-server-menu-trigger-copy {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-width: 0;
+    line-height: 1.12;
+}
+
+.xpc-server-menu-trigger-copy strong {
+    font-size: 10px;
+    font-weight: 950;
+    letter-spacing: .08em;
+}
+
+.xpc-server-menu-trigger-copy small {
+    overflow: hidden;
+    margin-top: 3px;
+    color: rgba(255,255,255,.9);
+    font-size: 10px;
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.xpc-server-menu-chevron {
+    flex: 0 0 auto;
+    font-size: 19px;
+    line-height: 1;
+}
+
+.xpc-server-menu-list[hidden] {
+    display: none !important;
+}
+
+.xpc-server-menu-list:not([hidden]) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 5px;
+    max-height: min(64vh, 470px);
+    margin-top: 7px;
+    padding: 8px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    background: rgba(255,255,255,.98);
+    border: 2px solid var(--xpc-ink);
+    border-radius: 12px;
+    box-shadow: 4px 4px 0 var(--xpc-ink);
+    -webkit-overflow-scrolling: touch;
+}
+
+.xpc-server-menu-item {
+    display: flex !important;
+    align-items: center;
+    min-height: 35px;
+    padding: 7px 10px !important;
+    color: #172033 !important;
+    background: #f8fbff !important;
+    border: 1.5px solid #172033 !important;
+    border-radius: 8px !important;
+    box-shadow: 2px 2px 0 #172033 !important;
+    font-size: 12px !important;
+    font-weight: 850 !important;
+    line-height: 1.2;
+    text-decoration: none !important;
+}
+
+.xpc-server-menu-item:hover,
+.xpc-server-menu-item.is-active {
+    color: #fff !important;
+    background: var(--xpc-accent-gradient) !important;
+    border-color: var(--xpc-ink) !important;
+}
+
+/* Do not let theme nav styling affect FileManager or hide Pterodactyl's native
+   UploadButton. Make the original React button easy to find and tap. */
+body:not(.skin-blue).xpc-files-page #app .xpc-native-upload-control {
+    display: inline-flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    align-items: center !important;
+    justify-content: center !important;
+    min-width: 92px !important;
+    min-height: 38px !important;
+    padding: 8px 14px !important;
+    color: #fff !important;
+    background: var(--xpc-accent-gradient) !important;
+    border: 2px solid var(--xpc-ink) !important;
+    border-radius: 9px !important;
+    box-shadow: 3px 3px 0 var(--xpc-ink) !important;
+    font-size: 13px !important;
+    font-weight: 900 !important;
+    white-space: nowrap !important;
+}
+
+body:not(.skin-blue).xpc-files-page #app .xpc-native-upload-control:hover {
+    filter: brightness(1.06);
+    transform: translate(-1px, -1px);
+}
+
+/* Wallpaper is shared by the login, server list, and every server subpage.
+   App roots are transparent so the selected image can be seen behind cards. */
+body:not(.skin-blue).xpc-wallpaper-active {
+    min-height: 100vh;
+    background-color: #20364a !important;
+    background-image:
+        linear-gradient(rgba(12, 24, 40, .24), rgba(12, 24, 40, .38)),
+        var(--xpc-wallpaper-image) !important;
+    background-position: center center !important;
+    background-repeat: no-repeat !important;
+    background-size: cover !important;
+    background-attachment: fixed !important;
+}
+
+body:not(.skin-blue).xpc-wallpaper-active #app,
+body:not(.skin-blue).xpc-wallpaper-active #app > .xpc-wallpaper-app-root,
+body:not(.skin-blue).xpc-wallpaper-active #app > div.xpc-wallpaper-app-root {
+    background-color: transparent !important;
+    background-image: none !important;
+}
+
+body:not(.skin-blue).xpc-wallpaper-active .xpc-wallpaper-app-root > .bg-neutral-900,
+body:not(.skin-blue).xpc-wallpaper-active .xpc-wallpaper-app-root > .bg-neutral-950,
+body:not(.skin-blue).xpc-wallpaper-active .xpc-wallpaper-app-root > .bg-gray-900 {
+    background-color: transparent !important;
+}
+
+/* Custom logo shown above the native login form. It does not replace any
+   input, submit button, validation message, or authentication request. */
+.xpc-login-brand {
+    position: absolute;
+    z-index: 1000;
+    width: 180px;
+    margin: 0;
+    padding: 0;
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    margin: 0 auto 18px;
+    padding: 6px 0;
+}
+
+.xpc-login-brand img {
+    display: block;
+    width: auto;
+    max-width: min(180px, 56vw);
+    max-height: 110px;
+    object-fit: contain;
+    filter: drop-shadow(3px 3px 0 rgba(17,24,39,.75));
+}
+
+.xpc-logo-preview {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 94px;
+    margin-top: 10px;
+    padding: 10px;
+    overflow: hidden;
+    color: #64748b;
+    background: #f8fbff;
+    border: 2px solid var(--xpc-ink);
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.xpc-logo-preview img {
+    display: block;
+    width: auto;
+    max-width: 90px;
+    max-height: 72px;
+    object-fit: contain;
+}
+
+.xpc-logo-preview span {
+    max-width: 60%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Every admin accent surface follows the selected preset instead of keeping
+   the original fixed yellow/orange values. */
+.skin-blue .main-header .logo,
+.skin-blue .main-header .navbar,
+.skin-blue .main-header .navbar .sidebar-toggle,
+.skin-blue .main-header .navbar .nav > li > a:hover {
+    background: var(--xpc-accent-gradient) !important;
+}
+
+.skin-blue .main-sidebar,
+.skin-blue .left-side {
+    background: var(--xpc-accent-gradient-strong) !important;
+}
+
+.skin-blue .sidebar-menu > li.header {
+    color: #fff !important;
+    background: rgba(17,24,39,.94) !important;
+    border-top-color: rgba(255,255,255,.2) !important;
+}
+
+.skin-blue .sidebar-menu > li > a {
+    border-color: var(--xpc-blue-dark) !important;
+}
+
+.skin-blue .sidebar-menu > li > a:hover {
+    color: #172033 !important;
+    background: var(--xpc-accent-soft) !important;
+    border-color: var(--xpc-blue-dark) !important;
+}
+
+.skin-blue .sidebar-menu > li.active > a,
+.skin-blue .sidebar-menu > li.menu-open > a {
+    color: #fff !important;
+    background: var(--xpc-accent-gradient) !important;
+    border-color: var(--xpc-ink) !important;
+}
+
+.skin-blue .sidebar-menu > li.xpc-theme-menu-item > a {
+    border-color: var(--xpc-blue-dark) !important;
+}
+
+.skin-blue .sidebar-menu > li.xpc-theme-menu-item > a:hover {
+    color: #fff !important;
+    background: var(--xpc-accent-gradient) !important;
+}
+
+.skin-blue .sidebar-menu > li.xpc-theme-menu-item > a > i {
+    color: var(--xpc-blue-dark) !important;
+}
+
+.skin-blue .sidebar-menu > li.xpc-theme-menu-item > a:hover > i {
+    color: #fff !important;
+}
+
+/* Accent the client-side navigation/header buttons with the same 7-color
+   preset selected in the admin appearance dialog. */
+body:not(.skin-blue) .xpc-server-menu-trigger,
+body:not(.skin-blue) #app button[type="submit"],
+body:not(.skin-blue) #app .bg-primary-500,
+body:not(.skin-blue) #app .bg-primary-600,
+body:not(.skin-blue) #app .bg-blue-500,
+body:not(.skin-blue) #app .bg-blue-600 {
+    background: var(--xpc-accent-gradient) !important;
+}
+
+@media (max-width: 767px) {
+    .xpc-server-menu-root {
+        top: 126px;
+        left: 8px;
+        width: 158px;
+    }
+
+    .xpc-server-menu-trigger {
+        min-height: 38px !important;
+        padding: 5px 7px !important;
+        gap: 7px !important;
+    }
+
+    .xpc-server-menu-trigger-icon {
+        width: 23px;
+        height: 23px;
+        flex-basis: 23px;
+        font-size: 14px;
+    }
+
+    .xpc-server-menu-trigger-copy strong { font-size: 9px; }
+    .xpc-server-menu-trigger-copy small { font-size: 9px; }
+
+    .xpc-server-menu-list:not([hidden]) {
+        max-height: 58vh;
+        padding: 7px;
+    }
+
+    .xpc-server-menu-item {
+        min-height: 34px;
+        font-size: 11px !important;
+    }
+
+    body:not(.skin-blue).xpc-files-page #app .xpc-native-upload-control {
+        min-height: 36px !important;
+        min-width: 86px !important;
+        padding: 7px 11px !important;
+        font-size: 12px !important;
+    }
+
+    .xpc-login-brand img {
+        max-width: min(150px, 48vw);
+        max-height: 92px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .xpc-server-menu-list,
+    .xpc-server-menu-list * {
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+    }
+}

@@ -1,19 +1,19 @@
-# XS-Pedia Comic Theme for Pterodactyl — v1.2.0
+# XS-Pedia Comic Theme for Pterodactyl — v1.3.0
 
-Tema Pterodactyl bergaya komik dengan warna biru sebagai default, 7 pilihan warna, opsi gradasi, navigasi server ringkas, dan latar server yang dapat dipilih sendiri.
+Tema Pterodactyl bergaya komik dengan warna biru sebagai default, 7 pilihan warna, opsi gradasi, menu server ringkas di pojok kiri, background foto untuk halaman login/daftar server/halaman server, dan logo login yang dapat diganti.
 
 ## Target versi
 
-- **Pterodactyl Panel 1.15.3**: jalur utama dan target fitur lengkap. Installer memuat `theme.css` serta `theme.js` melalui layout client dan admin.
-- **Pterodactyl Panel 2.x**: installer tetap mengenali sistem tema native, tetapi customizer foto berbasis browser ini ditujukan untuk layout 1.x dan tidak dipasang pada jalur native 2.x.
+- **Pterodactyl Panel 1.15.3**: target utama dan jalur fitur lengkap. Installer memuat `theme.css` serta `theme.js` melalui layout client dan admin.
+- **Pterodactyl Panel 2.x**: installer mengenali sistem tema native, tetapi customizer foto/logo berbasis browser ini ditujukan untuk layout 1.x dan tidak dipasang pada jalur native 2.x.
 
 Tema tidak menggunakan Blueprint.
 
 ## Install langsung via GitHub Raw
 
-Upload seluruh isi ZIP ke root repository GitHub **RyuuXiaoo/installll** pada branch `main`. Nama repository menggunakan `installll` (empat huruf `l` di akhir rangkaian `install`) sesuai permintaan.
+Upload seluruh isi ZIP ke root repository GitHub **RyuuXiaoo/installll** pada branch `main`. Nama repository `installll` memiliki empat huruf `l` di bagian akhir.
 
-Pastikan file-file berikut berada langsung di root repository:
+File berikut harus berada langsung di root repository:
 
 ```text
 install.sh
@@ -28,7 +28,7 @@ theme-v2/tokens.css
 Jalankan di VPS:
 
 ```bash
-bash <(curl -s https://raw.githubusercontent.com/RyuuXiaoo/installll/refs/heads/main/install.sh)
+bash <(curl -fsSL https://raw.githubusercontent.com/RyuuXiaoo/installll/refs/heads/main/install.sh)
 ```
 
 Default lokasi panel adalah `/var/www/pterodactyl`. Untuk lokasi berbeda:
@@ -39,38 +39,46 @@ PANEL_DIR=/path/ke/pterodactyl bash <(curl -fsSL https://raw.githubusercontent.c
 
 Jalankan sebagai user yang memiliki izin menulis ke folder panel (umumnya `root`). Installer membutuhkan `curl`, PHP CLI, dan Python 3.
 
-## Fitur v1.2.0
+## Fitur v1.3.0
 
-### Navigasi server
+### Menu server yang ringkas
 
-- Tab Console, Files, Databases, Schedules, Users, Backups, Network, Startup, Settings, dan Activity dibuat ringkas, rata kiri, dan dapat digeser horizontal.
-- Ukuran tombol navigasi diperkecil agar tidak memenuhi layar HP.
-- Scroll horizontal memakai momentum scrolling di perangkat sentuh dan smooth scrolling.
-- Tab aktif tetap diberi penanda warna utama.
+- Tab Console, Files, Databases, Schedules, Users, Backups, Network, Startup, Settings, dan Activity dikumpulkan dalam satu menu dropdown kecil di pojok kiri atas area server.
+- Tidak perlu menggeser tab secara horizontal.
+- Menu memakai anchor asli Pterodactyl saat navigasi agar React Router tetap menangani perpindahan halaman.
+- Menu ditutup setelah item dipilih, saat klik di luar menu, atau tombol Escape.
 
-### Tampilan halaman server
+### File manager dan upload
 
-- Kartu statistik Address, Uptime, CPU Load, Memory, Disk, dan Network diberi border serta shadow komik.
-- Kartu grafik CPU/Memory diberi panel komik.
-- Terminal tetap gelap agar teks console mudah dibaca, tetapi bingkai console dibuat bergaya komik.
-- Input dan tombol server mendapat outline/focus yang konsisten.
+- Tema hanya menata tampilan tombol **Upload** bawaan Pterodactyl dan memastikan kontrol itu terlihat pada route Files.
+- Handler upload, input file tersembunyi, API signed-upload URL, izin file, dan proses upload asli Pterodactyl tidak diganti atau ditulis ulang.
+- Skrip navigasi tidak lagi menerapkan layout flex/overflow ke parent besar yang berpotensi mencakup toolbar File Manager.
 
-### Menu admin Comic Theme
+### Background dan logo
 
-Menu **Background & Theme** otomatis ditambahkan pada sidebar admin Pterodactyl 1.x. Di dalamnya tersedia:
+- Background foto ditampilkan pada halaman login, daftar server, dan halaman di dalam server.
+- Upload logo/icon melalui Admin → **Background & Theme**. Logo ditampilkan di atas form login dan digunakan sebagai favicon.
+- Format foto dan logo: JPG, PNG, WEBP. Background maksimal 8 MB; logo maksimal 3 MB. Gambar dikompres di browser sebelum disimpan.
+- Background, logo, dan warna diterapkan kembali saat berpindah halaman di browser/perangkat yang sama.
 
-- 7 warna dasar: Biru (default), Ungu, Merah, Hijau, Oranye, Pink, dan Cyan.
-- Toggle untuk mengaktifkan atau menonaktifkan gradasi.
-- Upload background foto JPG, PNG, WEBP, atau GIF (maksimal 8 MB); gambar diperkecil hingga maksimal 1920 px dan disimpan sebagai JPEG agar lebih hemat ruang.
-- Simpan tampilan dan hapus background.
+### Warna
 
-### Catatan penyimpanan foto dan warna
+- 7 preset: Biru (default), Ungu, Merah, Hijau, Oranye, Pink, dan Cyan.
+- Toggle gradasi.
+- Pilihan warna mengikuti navbar admin, sidebar admin, menu server, tombol utama, dan tombol upload.
 
-Pengaturan foto dan warna disimpan di `localStorage` browser/perangkat yang digunakan admin untuk mengaturnya. Preferensi akan tetap ada saat pindah halaman, membuka halaman server, atau membuka ulang browser yang sama. Pengaturan **belum tersinkron ke browser/perangkat pengguna lain** karena paket ini tidak menambahkan API backend atau tabel database. Ini disengaja agar installer tidak perlu mengubah route, controller, database, session, atau sistem autentikasi panel.
+### Tampilan komik
 
-## Cara update dari versi sebelumnya
+- Kartu server, statistik, grafik, console frame, tombol, dan menu tetap memakai outline dan shadow komik.
+- Area terminal tetap gelap agar teks console tetap terbaca.
 
-Upload dan replace file repository dengan isi versi 1.2.0, lalu jalankan kembali perintah Raw install di atas. Installer akan memperbarui stylesheet dan runtime JS, serta mengganti cache version menjadi `1.2.0`.
+## Penyimpanan preferensi
+
+Foto, logo, dan warna disimpan pada `localStorage` browser admin yang melakukan pengaturan. Preferensi berlaku di origin panel yang sama ketika login, membuka daftar server, atau masuk ke server dari browser yang sama. **Pengaturan tidak tersinkron otomatis ke browser/perangkat lain atau semua akun pengguna.** Paket ini tidak menambahkan route, controller, tabel database, maupun endpoint backend.
+
+## Update dari versi sebelumnya
+
+Upload dan replace file repository dengan isi ZIP versi 1.3.0, lalu jalankan kembali perintah Raw install. Installer mengganti asset tema dan cache version menjadi `1.3.0`. Backup awal versi yang terpasang tetap dipertahankan.
 
 ## Uninstall
 
@@ -80,23 +88,23 @@ Simpan `uninstall.sh` di VPS lalu jalankan:
 PANEL_DIR=/var/www/pterodactyl bash /path/ke/uninstall.sh
 ```
 
-Installer membuat backup layout Blade dan asset tema awal di:
+Backup awal dibuat pada:
 
 ```text
 /var/www/pterodactyl/.xs-pedia-comic-backup
 ```
 
-Uninstall menghapus marker tema dari layout dan memulihkan asset tema yang sebelumnya ada.
+Uninstall menghapus marker tema dari layout dan memulihkan asset/layout asli yang tersimpan dalam backup.
 
 ## File yang disentuh pada Pterodactyl 1.x
 
-- `resources/views/templates/wrapper.blade.php` — menyertakan CSS dan JS untuk halaman client.
-- `resources/views/layouts/admin.blade.php` — menyertakan CSS dan JS untuk admin.
-- `public/themes/xs-pedia-comic/theme.css` — stylesheet.
-- `public/themes/xs-pedia-comic/theme.js` — pengaturan warna/background dan styling navigasi runtime.
+- `resources/views/templates/wrapper.blade.php` — menyertakan CSS dan JS client/auth.
+- `resources/views/layouts/admin.blade.php` — menyertakan CSS dan JS admin.
+- `public/themes/xs-pedia-comic/theme.css` — stylesheet tema.
+- `public/themes/xs-pedia-comic/theme.js` — customizer dan menu runtime.
 
-Tidak ada perubahan pada PHP controller, route, database, API, proses login, session, permission, ataupun React build. Tidak memerlukan Node.js, Yarn, Blueprint, atau rebuild frontend.
+Tidak ada perubahan pada PHP controller, route, database, API, proses login, session, permission, upload handler, atau React build. Tidak memerlukan Node.js, Yarn, Blueprint, maupun rebuild frontend.
 
-## Pemeriksaan
+## Pemeriksaan paket
 
-Paket diperiksa dengan `bash -n`, `node --check`, parsing CSS dasar, serta simulasi install/update/uninstall pada layout Blade tiruan Pterodactyl 1.x. Tetap lakukan backup VPS sebelum pemasangan pada server produksi; tampilan fork atau custom build mungkin memiliki struktur DOM berbeda.
+Paket diuji dengan `bash -n`, `node --check`, pemeriksaan CSS dasar, pencarian selector navigasi/upload, serta simulasi install/update/uninstall pada layout Blade tiruan Pterodactyl 1.x. Tema belum diuji langsung pada VPS produksi. Fork atau custom build mungkin mempunyai struktur DOM berbeda; lakukan backup VPS sebelum instalasi.

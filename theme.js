@@ -1,13 +1,13 @@
 /*
  * XS-Pedia Comic Theme runtime for Pterodactyl Panel 1.x.
- * Visual-only enhancement. Preferences (including uploaded background) are
- * stored in this browser's localStorage; no panel API or authentication is used.
+ * Visual-only enhancement. It does not replace Pterodactyl's router, upload
+ * handlers, API calls, authentication or server controls.
  */
 (function () {
     'use strict';
 
-    if (window.__XSPediaComicThemeV120) return;
-    window.__XSPediaComicThemeV120 = true;
+    if (window.__XSPediaComicThemeV130) return;
+    window.__XSPediaComicThemeV130 = true;
 
     var STORAGE_KEY = 'xspedia-comic-theme-settings-v1';
     var PALETTE = {
@@ -19,11 +19,17 @@
         pink:   { label: 'Pink',   color: '#db2777', dark: '#9d174d', soft: '#fce7f3', end: '#f9a8d4' },
         cyan:   { label: 'Cyan',   color: '#0891b2', dark: '#0e7490', soft: '#cffafe', end: '#67e8f9' }
     };
-
-    var settings = { accent: 'blue', gradient: true, wallpaper: '' };
+    var ROUTE_NAMES = ['console', 'files', 'databases', 'schedules', 'users', 'backups', 'network', 'startup', 'settings', 'activity'];
+    var ROUTE_PATTERN = /\/server\/[^/]+\/(console|files|databases|schedules|users|backups|network|startup|settings|activity)(?:\/|$|[?#])/i;
+    var settings = { accent: 'blue', gradient: true, wallpaper: '', logo: '' };
     var selectedFileName = '';
+    var selectedLogoName = '';
     var settingsSnapshot = null;
     var observer = null;
+    var navMenu = null;
+    var navOriginal = null;
+    var navSignature = '';
+    var originalFaviconHref = null;
 
     function loadSettings() {
         try {
@@ -32,20 +38,24 @@
             var saved = JSON.parse(raw);
             if (saved && PALETTE[saved.accent]) settings.accent = saved.accent;
             if (saved && typeof saved.gradient === 'boolean') settings.gradient = saved.gradient;
-            if (saved && typeof saved.wallpaper === 'string' && saved.wallpaper.indexOf('data:image/') === 0) {
-                settings.wallpaper = saved.wallpaper;
-            }
+            if (saved && typeof saved.wallpaper === 'string' && saved.wallpaper.indexOf('data:image/') === 0) settings.wallpaper = saved.wallpaper;
+            if (saved && typeof saved.logo === 'string' && saved.logo.indexOf('data:image/') === 0) settings.logo = saved.logo;
         } catch (error) {
             console.warn('[XS-PEDIA] Pengaturan tema tidak dapat dibaca:', error);
         }
     }
 
+    function getPalette() {
+        return PALETTE[settings.accent] || PALETTE.blue;
+    }
+
     function applySettings() {
-        var palette = PALETTE[settings.accent] || PALETTE.blue;
+        var palette = getPalette();
         var root = document.documentElement;
         root.style.setProperty('--xpc-blue', palette.color);
         root.style.setProperty('--xpc-blue-dark', palette.dark);
         root.style.setProperty('--xpc-accent-soft', palette.soft);
+        root.style.setProperty('--xpc-accent-end', palette.end);
         root.style.setProperty('--xpc-accent-gradient', settings.gradient
             ? 'linear-gradient(115deg, ' + palette.color + ' 0%, ' + palette.end + ' 100%)'
             : palette.color);
@@ -53,77 +63,272 @@
             ? 'linear-gradient(115deg, ' + palette.dark + ' 0%, ' + palette.color + ' 100%)'
             : palette.color);
 
-        if (settings.wallpaper) {
-            root.style.setProperty('--xpc-wallpaper-image', 'url("' + settings.wallpaper + '")');
-            document.body.classList.add('xpc-wallpaper-active');
-        } else {
-            root.style.removeProperty('--xpc-wallpaper-image');
-            document.body.classList.remove('xpc-wallpaper-active');
-        }
+        var isAdmin = document.body.classList.contains('skin-blue');
+        var hasWallpaper = Boolean(settings.wallpaper) && !isAdmin;
+        document.body.classList.toggle('xpc-wallpaper-active', hasWallpaper);
+        if (settings.wallpaper) root.style.setProperty('--xpc-wallpaper-image', 'url("' + settings.wallpaper + '")');
+        else root.style.removeProperty('--xpc-wallpaper-image');
+
+        applyPageClasses();
+        applyBrandLogo();
+        applyFavicon();
     }
 
     function isServerPage() {
-        return /\/server\/[^/]+/.test(window.location.pathname);
+        return /\/server\/[^/]+(?:\/|$)/i.test(window.location.pathname);
+    }
+
+    function isFilesPage() {
+        return /\/server\/[^/]+\/files(?:\/|$)/i.test(window.location.pathname);
+    }
+
+    function isLoginPage() {
+        return /\/auth(?:\/|$)/i.test(window.location.pathname) || /\/login(?:\/|$)/i.test(window.location.pathname);
+    }
+
+    function isServerListPage() {
+        return !isServerPage() && !isLoginPage() && !document.body.classList.contains('skin-blue');
+    }
+
+    function applyPageClasses() {
+        var body = document.body;
+        if (!body) return;
+        var clientPage = !body.classList.contains('skin-blue');
+        body.classList.toggle('xpc-client-page', clientPage);
+        body.classList.toggle('xpc-login-page', clientPage && isLoginPage());
+        body.classList.toggle('xpc-server-page', clientPage && isServerPage());
+        body.classList.toggle('xpc-server-list-page', clientPage && isServerListPage());
+        body.classList.toggle('xpc-files-page', clientPage && isFilesPage());
+        applyWallpaperSurface();
+    }
+
+    function applyWallpaperSurface() {
+        if (!document.body.classList.contains('xpc-wallpaper-active')) return;
+        var app = document.getElementById('app');
+        if (!app) return;
+        app.classList.add('xpc-wallpaper-app');
+        if (app.firstElementChild) app.firstElementChild.classList.add('xpc-wallpaper-app-root');
+    }
+
+    function applyBrandLogo() {
+        var oldLogo = document.querySelector('.xpc-login-brand');
+        if (!isLoginPage() || !settings.logo || document.body.classList.contains('skin-blue')) {
+            if (oldLogo) oldLogo.remove();
+            return;
+        }
+
+        var app = document.getElementById('app') || document.body;
+        var passwordInput = app.querySelector('input[type="password"]');
+        var form = passwordInput ? passwordInput.closest('form') : app.querySelector('form');
+        var brand = oldLogo;
+        if (!brand) {
+            brand = document.createElement('div');
+            brand.className = 'xpc-login-brand';
+            brand.setAttribute('aria-label', 'Logo panel');
+            document.body.appendChild(brand);
+        }
+
+        var image = brand.querySelector('img');
+        if (!image) {
+            image = document.createElement('img');
+            image.alt = 'Logo panel';
+            image.draggable = false;
+            brand.appendChild(image);
+        }
+        if (image.src !== settings.logo) image.src = settings.logo;
+
+        // Keep the custom logo outside React's #app tree so React re-renders
+        // cannot remove it or interfere with the native authentication form.
+        if (form) {
+            var card = form.closest('[data-testid="login-card"], .auth-card');
+            if (!card) {
+                var parent = form.parentElement;
+                for (var depth = 0; parent && depth < 6 && parent !== app; depth++, parent = parent.parentElement) {
+                    var rect = parent.getBoundingClientRect();
+                    if (rect.width >= 250 && rect.height >= 180) {
+                        card = parent;
+                        break;
+                    }
+                }
+            }
+            var target = (card || form).getBoundingClientRect();
+            var top = card ? target.top + window.pageYOffset + 10 : target.top + window.pageYOffset - 104;
+            brand.style.top = Math.max(8, top) + 'px';
+            brand.style.left = (target.left + window.pageXOffset + target.width / 2) + 'px';
+        } else {
+            brand.style.top = '24px';
+            brand.style.left = '50%';
+        }
+        brand.style.transform = 'translateX(-50%)';
+    }
+
+    function applyFavicon() {
+        var icon = document.querySelector('link[rel~="icon"]');
+        if (!icon && settings.logo) {
+            icon = document.createElement('link');
+            icon.rel = 'icon';
+            document.head.appendChild(icon);
+        }
+        if (!icon) return;
+        if (originalFaviconHref === null) originalFaviconHref = icon.getAttribute('href') || '';
+        icon.href = settings.logo || originalFaviconHref;
+    }
+
+    function routeLinks(container) {
+        if (!container) return [];
+        return Array.prototype.filter.call(container.querySelectorAll('a[href]'), function (link) {
+            return ROUTE_PATTERN.test(link.getAttribute('href') || '');
+        });
+    }
+
+    function findServerNavigation() {
+        var root = document.getElementById('app') || document;
+        var candidates = root.querySelectorAll('nav, [role="navigation"], ul');
+        var best = null;
+        var bestHits = 0;
+        var bestSize = Infinity;
+        Array.prototype.forEach.call(candidates, function (container) {
+            if (container.id === 'xpc-server-menu-root' || container.closest('#xpc-server-menu-root')) return;
+            var hits = routeLinks(container).length;
+            if (hits < 5) return;
+            var size = container.querySelectorAll('*').length;
+            if (hits > bestHits || (hits === bestHits && size < bestSize)) {
+                best = container;
+                bestHits = hits;
+                bestSize = size;
+            }
+        });
+        return best;
+    }
+
+    function routeLabel(link) {
+        var label = (link.innerText || link.textContent || '').replace(/\s+/g, ' ').trim();
+        if (!label) label = link.getAttribute('aria-label') || link.getAttribute('title') || '';
+        if (!label) {
+            try { label = new URL(link.href).pathname.split('/').pop(); } catch (ignore) { label = 'Menu'; }
+        }
+        return label;
+    }
+
+    function createServerMenu() {
+        if (navMenu) return navMenu;
+        navMenu = document.createElement('div');
+        navMenu.id = 'xpc-server-menu-root';
+        navMenu.className = 'xpc-server-menu-root';
+        navMenu.innerHTML = [
+            '<button type="button" class="xpc-server-menu-trigger" id="xpc-server-menu-trigger" aria-expanded="false" aria-controls="xpc-server-menu-list">',
+            '  <span class="xpc-server-menu-trigger-icon" aria-hidden="true">☰</span>',
+            '  <span class="xpc-server-menu-trigger-copy"><strong>MENU SERVER</strong><small id="xpc-server-menu-current">Console</small></span>',
+            '  <span class="xpc-server-menu-chevron" aria-hidden="true">⌄</span>',
+            '</button>',
+            '<div class="xpc-server-menu-list" id="xpc-server-menu-list" role="menu" aria-label="Menu server" hidden></div>'
+        ].join('');
+        document.body.appendChild(navMenu);
+
+        var trigger = navMenu.querySelector('#xpc-server-menu-trigger');
+        trigger.addEventListener('click', function () {
+            var open = navMenu.classList.toggle('is-open');
+            trigger.setAttribute('aria-expanded', open ? 'true' : 'false');
+            navMenu.querySelector('#xpc-server-menu-list').hidden = !open;
+        });
+        navMenu.addEventListener('click', function (event) {
+            if (event.target === navMenu.querySelector('#xpc-server-menu-list')) return;
+            if (event.target.closest('.xpc-server-menu-item')) {
+                navMenu.classList.remove('is-open');
+                trigger.setAttribute('aria-expanded', 'false');
+                navMenu.querySelector('#xpc-server-menu-list').hidden = true;
+            }
+        });
+        document.addEventListener('click', function (event) {
+            if (!navMenu || navMenu.contains(event.target)) return;
+            navMenu.classList.remove('is-open');
+            trigger.setAttribute('aria-expanded', 'false');
+            navMenu.querySelector('#xpc-server-menu-list').hidden = true;
+        });
+        document.addEventListener('keydown', function (event) {
+            if (event.key !== 'Escape' || !navMenu) return;
+            navMenu.classList.remove('is-open');
+            trigger.setAttribute('aria-expanded', 'false');
+            navMenu.querySelector('#xpc-server-menu-list').hidden = true;
+        });
+        return navMenu;
+    }
+
+    function renderServerMenu(nativeNav) {
+        var root = createServerMenu();
+        var list = root.querySelector('#xpc-server-menu-list');
+        var links = routeLinks(nativeNav);
+        var signature = links.map(function (link) { return link.href + '|' + routeLabel(link); }).join('||') + '::' + window.location.pathname;
+        if (signature === navSignature && list.children.length === links.length) return;
+        navSignature = signature;
+        list.innerHTML = '';
+        var currentLabel = 'Menu server';
+
+        links.forEach(function (original) {
+            var label = routeLabel(original);
+            var item = document.createElement('a');
+            item.className = 'xpc-server-menu-item';
+            item.href = original.href;
+            item.setAttribute('role', 'menuitem');
+            item.textContent = label;
+            var originalPath = '';
+            try { originalPath = new URL(original.href, window.location.origin).pathname.replace(/\/$/, ''); } catch (ignore) { /* no-op */ }
+            if (originalPath === window.location.pathname.replace(/\/$/, '')) {
+                item.classList.add('is-active');
+                item.setAttribute('aria-current', 'page');
+                currentLabel = label;
+            }
+            item.addEventListener('click', function (event) {
+                event.preventDefault();
+                // Invoke the real React-owned anchor so its original router handler remains intact.
+                original.click();
+            });
+            list.appendChild(item);
+        });
+        root.querySelector('#xpc-server-menu-current').textContent = currentLabel;
     }
 
     function markServerNavigation() {
-        if (!isServerPage()) return;
-        var routePattern = /\/server\/[^/]+\/(console|files|databases|schedules|users|backups|network|startup|settings|activity)(?:\/|$|[?#])/i;
-        var candidates = Array.prototype.slice.call(document.querySelectorAll('nav, [role="navigation"], ul'));
-        var best = null;
-        var bestScore = 0;
-
-        candidates.forEach(function (container) {
-            var links = container.querySelectorAll('a[href]');
-            var hits = 0;
-            Array.prototype.forEach.call(links, function (link) {
-                if (routePattern.test(link.getAttribute('href') || '')) hits++;
-            });
-            if (hits > bestScore) {
-                best = container;
-                bestScore = hits;
-            }
-        });
-
-        if (!best || bestScore < 3) {
-            var allLinks = document.querySelectorAll('a[href]');
-            Array.prototype.forEach.call(allLinks, function (link) {
-                if (!routePattern.test(link.getAttribute('href') || '')) return;
-                var parent = link.parentElement;
-                for (var depth = 0; parent && depth < 5; depth++, parent = parent.parentElement) {
-                    if (parent.querySelectorAll('a[href]').length >= 3) {
-                        var count = 0;
-                        Array.prototype.forEach.call(parent.querySelectorAll('a[href]'), function (candidate) {
-                            if (routePattern.test(candidate.getAttribute('href') || '')) count++;
-                        });
-                        if (count > bestScore) {
-                            best = parent;
-                            bestScore = count;
-                        }
-                    }
-                }
-            });
+        if (!isServerPage()) {
+            if (navMenu) navMenu.remove();
+            navMenu = null;
+            navOriginal = null;
+            navSignature = '';
+            return;
         }
+        var nativeNav = findServerNavigation();
+        if (!nativeNav) return;
+        if (!nativeNav.classList.contains('xpc-server-nav-original')) {
+            var rect = nativeNav.getBoundingClientRect();
+            var root = createServerMenu();
+            var top = Math.max(8, Math.min(rect.top || 78, Math.max(8, window.innerHeight - 66)));
+            var left = Math.max(8, rect.left || 10);
+            root.style.top = top + 'px';
+            root.style.left = left + 'px';
+            nativeNav.classList.add('xpc-server-nav-original');
+        }
+        nativeNav.setAttribute('aria-label', 'Navigasi server asli');
+        navOriginal = nativeNav;
+        renderServerMenu(nativeNav);
+    }
 
-        if (!best || bestScore < 3) return;
-        best.classList.add('xpc-server-nav');
-        best.setAttribute('aria-label', 'Navigasi server');
-        Array.prototype.forEach.call(best.querySelectorAll('a[href]'), function (link) {
-            if (!routePattern.test(link.getAttribute('href') || '')) return;
-            link.classList.add('xpc-server-nav-link');
-            try {
-                var target = new URL(link.href, window.location.origin);
-                if (target.pathname.replace(/\/$/, '') === window.location.pathname.replace(/\/$/, '')) {
-                    link.classList.add('xpc-server-nav-active');
-                    link.setAttribute('aria-current', 'page');
-                }
-            } catch (ignore) { /* Keep the original anchor behavior. */ }
+    function fixFileManagerControls() {
+        var onFiles = isFilesPage();
+        document.body.classList.toggle('xpc-files-page', onFiles && !document.body.classList.contains('skin-blue'));
+        if (!onFiles) return;
+
+        var controls = document.querySelectorAll('#app button, #app [role="button"], #app a[role="button"]');
+        Array.prototype.forEach.call(controls, function (control) {
+            var label = [control.innerText, control.textContent, control.getAttribute('aria-label'), control.getAttribute('title')]
+                .filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
+            if (!/\bupload\b|\bunggah\b/i.test(label)) return;
+            control.classList.add('xpc-native-upload-control');
         });
     }
 
     function markServerWidgets() {
         var onServerPage = isServerPage();
-        document.body.classList.toggle('xpc-server-page', onServerPage);
+        document.body.classList.toggle('xpc-server-page', onServerPage && !document.body.classList.contains('skin-blue'));
         if (!onServerPage) return;
 
         var metricPattern = /^(Address|Uptime|CPU Load|Memory|Disk|Network\s*\(Inbound\)|Network\s*\(Outbound\))/i;
@@ -154,11 +359,11 @@
         });
 
         markServerNavigation();
+        fixFileManagerControls();
     }
 
     function createSettingsPanel() {
         if (document.getElementById('xpc-theme-overlay')) return;
-
         var overlay = document.createElement('div');
         overlay.id = 'xpc-theme-overlay';
         overlay.className = 'xpc-theme-overlay';
@@ -170,7 +375,7 @@
             '    <button type="button" class="xpc-theme-close" data-xpc-close aria-label="Tutup">&times;</button>',
             '  </header>',
             '  <div class="xpc-theme-dialog-body">',
-            '    <section class="xpc-theme-section"><h3>Warna utama</h3><p>Pilih satu dari tujuh warna dasar.</p>',
+            '    <section class="xpc-theme-section"><h3>Warna utama</h3><p>Pilih warna untuk navbar, sidebar, tombol, dan elemen aktif.</p>',
             '      <div class="xpc-theme-swatches" role="group" aria-label="Pilihan warna">',
             '        <button type="button" class="xpc-swatch" data-xpc-color="blue" aria-label="Biru"><span></span><small>Biru</small></button>',
             '        <button type="button" class="xpc-swatch" data-xpc-color="purple" aria-label="Ungu"><span></span><small>Ungu</small></button>',
@@ -182,12 +387,17 @@
             '      </div>',
             '      <label class="xpc-theme-check"><input type="checkbox" id="xpc-gradient-toggle"><span>Aktifkan gradasi warna</span></label>',
             '    </section>',
-            '    <section class="xpc-theme-section"><h3>Background server</h3><p>Pilih foto untuk latar halaman server. Foto akan dikompres otomatis.</p>',
-            '      <label class="xpc-file-picker"><input type="file" id="xpc-background-file" accept="image/png,image/jpeg,image/webp,image/gif"><span class="xpc-file-icon">▧</span><span><strong>Pilih foto</strong><small>JPG, PNG, WEBP atau GIF · maksimal 8 MB</small></span></label>',
+            '    <section class="xpc-theme-section"><h3>Background semua halaman</h3><p>Foto ini ditampilkan di halaman login, daftar server, dan halaman dalam server.</p>',
+            '      <label class="xpc-file-picker"><input type="file" id="xpc-background-file" accept="image/png,image/jpeg,image/webp"><span class="xpc-file-icon">▧</span><span><strong>Pilih foto background</strong><small>JPG, PNG, WEBP · maksimal 8 MB</small></span></label>',
             '      <div class="xpc-theme-preview" id="xpc-background-preview"><span>Belum ada foto dipilih</span></div>',
             '      <button type="button" class="xpc-theme-clear" id="xpc-background-clear">Hapus foto background</button>',
             '    </section>',
-            '    <p class="xpc-theme-note">Pengaturan tersimpan di browser/perangkat ini. Foto dan warna akan tetap aktif saat membuka halaman server dari browser yang sama, tetapi belum tersinkron ke browser pengguna lain.</p>',
+            '    <section class="xpc-theme-section"><h3>Logo halaman login</h3><p>Upload logo/icon untuk ditampilkan di bagian depan halaman login dan favicon panel.</p>',
+            '      <label class="xpc-file-picker"><input type="file" id="xpc-logo-file" accept="image/png,image/jpeg,image/webp"><span class="xpc-file-icon">✦</span><span><strong>Pilih logo</strong><small>PNG transparan disarankan · maksimal 3 MB</small></span></label>',
+            '      <div class="xpc-logo-preview" id="xpc-logo-preview"><span>Belum ada logo dipilih</span></div>',
+            '      <button type="button" class="xpc-theme-clear" id="xpc-logo-clear">Hapus logo</button>',
+            '    </section>',
+            '    <p class="xpc-theme-note">Foto, logo, dan warna tersimpan di browser/perangkat admin ini. Semuanya diterapkan pada halaman login, daftar server, dan halaman server di browser yang sama. Belum tersinkron ke perangkat atau browser pengguna lain.</p>',
             '    <div class="xpc-theme-feedback" id="xpc-theme-feedback" role="status" aria-live="polite"></div>',
             '  </div>',
             '  <footer class="xpc-theme-dialog-foot"><button type="button" class="xpc-theme-cancel" data-xpc-close>Batal</button><button type="button" class="xpc-theme-save" id="xpc-theme-save">Simpan tampilan</button></footer>',
@@ -206,36 +416,12 @@
                 applySettings();
             });
         });
-
         overlay.querySelector('#xpc-gradient-toggle').addEventListener('change', function (event) {
             settings.gradient = Boolean(event.target.checked);
             applySettings();
         });
-
-        overlay.querySelector('#xpc-background-file').addEventListener('change', function (event) {
-            var file = event.target.files && event.target.files[0];
-            if (!file) return;
-            var feedback = overlay.querySelector('#xpc-theme-feedback');
-            if (!/^image\/(jpeg|png|webp|gif)$/.test(file.type)) {
-                feedback.textContent = 'Format foto tidak didukung. Gunakan JPG, PNG, WEBP, atau GIF.';
-                event.target.value = '';
-                return;
-            }
-            if (file.size > 8 * 1024 * 1024) {
-                feedback.textContent = 'Ukuran foto maksimal 8 MB.';
-                event.target.value = '';
-                return;
-            }
-            compressImage(file).then(function (dataUrl) {
-                settings.wallpaper = dataUrl;
-                selectedFileName = file.name;
-                updatePreview();
-                applySettings();
-                feedback.textContent = 'Foto siap. Tekan “Simpan tampilan” untuk menyimpan.';
-            }).catch(function () {
-                feedback.textContent = 'Foto gagal diproses. Coba pilih gambar lain.';
-            });
-        });
+        bindImagePicker(overlay, '#xpc-background-file', 'background', 8 * 1024 * 1024);
+        bindImagePicker(overlay, '#xpc-logo-file', 'logo', 3 * 1024 * 1024);
 
         overlay.querySelector('#xpc-background-clear').addEventListener('click', function () {
             settings.wallpaper = '';
@@ -243,27 +429,74 @@
             overlay.querySelector('#xpc-background-file').value = '';
             updatePreview();
             applySettings();
-            overlay.querySelector('#xpc-theme-feedback').textContent = 'Background akan dihapus setelah disimpan.';
+            feedback('Background akan dihapus setelah disimpan.');
         });
-
+        overlay.querySelector('#xpc-logo-clear').addEventListener('click', function () {
+            settings.logo = '';
+            selectedLogoName = '';
+            overlay.querySelector('#xpc-logo-file').value = '';
+            updatePreview();
+            applySettings();
+            feedback('Logo akan dihapus setelah disimpan.');
+        });
         overlay.querySelector('#xpc-theme-save').addEventListener('click', function () {
             try {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
-                settingsSnapshot = { accent: settings.accent, gradient: settings.gradient, wallpaper: settings.wallpaper };
+                settingsSnapshot = cloneSettings();
                 applySettings();
-                overlay.querySelector('#xpc-theme-feedback').textContent = 'Tampilan berhasil disimpan di browser ini.';
+                feedback('Tampilan dan logo berhasil disimpan di browser ini.');
             } catch (error) {
-                overlay.querySelector('#xpc-theme-feedback').textContent = 'Penyimpanan penuh. Gunakan foto yang lebih kecil atau hapus foto lama.';
+                feedback('Penyimpanan browser penuh. Gunakan foto/logo yang lebih kecil atau hapus file lama.');
             }
         });
-
         document.addEventListener('keydown', function (event) {
             if (event.key === 'Escape' && overlay.classList.contains('xpc-open')) closeSettings();
         });
         syncControls();
     }
 
-    function compressImage(file) {
+    function cloneSettings() {
+        return { accent: settings.accent, gradient: settings.gradient, wallpaper: settings.wallpaper, logo: settings.logo };
+    }
+
+    function feedback(message) {
+        var target = document.getElementById('xpc-theme-feedback');
+        if (target) target.textContent = message;
+    }
+
+    function bindImagePicker(overlay, selector, kind, maxBytes) {
+        overlay.querySelector(selector).addEventListener('change', function (event) {
+            var file = event.target.files && event.target.files[0];
+            if (!file) return;
+            var message = kind === 'logo' ? 'logo' : 'foto background';
+            if (!/^image\/(jpeg|png|webp)$/.test(file.type)) {
+                feedback('Format ' + message + ' tidak didukung. Gunakan JPG, PNG, atau WEBP.');
+                event.target.value = '';
+                return;
+            }
+            if (file.size > maxBytes) {
+                feedback('Ukuran ' + message + ' terlalu besar. Batas maksimal ' + (kind === 'logo' ? '3 MB.' : '8 MB.'));
+                event.target.value = '';
+                return;
+            }
+            processImage(file, kind).then(function (dataUrl) {
+                if (kind === 'logo') {
+                    settings.logo = dataUrl;
+                    selectedLogoName = file.name;
+                } else {
+                    settings.wallpaper = dataUrl;
+                    selectedFileName = file.name;
+                }
+                updatePreview();
+                applySettings();
+                feedback((kind === 'logo' ? 'Logo' : 'Background') + ' siap. Tekan “Simpan tampilan” untuk menyimpan.');
+            }).catch(function () {
+                feedback('File gagal diproses. Coba pilih gambar lain.');
+            });
+        });
+    }
+
+    function processImage(file, kind) {
         return new Promise(function (resolve, reject) {
             var reader = new FileReader();
             reader.onerror = reject;
@@ -271,15 +504,21 @@
                 var image = new Image();
                 image.onerror = reject;
                 image.onload = function () {
-                    var maxDimension = 1920;
+                    var maxDimension = kind === 'logo' ? 512 : 1920;
                     var ratio = Math.min(1, maxDimension / Math.max(image.width, image.height));
                     var canvas = document.createElement('canvas');
                     canvas.width = Math.max(1, Math.round(image.width * ratio));
                     canvas.height = Math.max(1, Math.round(image.height * ratio));
                     var context = canvas.getContext('2d');
                     if (!context) return reject(new Error('Canvas tidak tersedia'));
+                    if (kind !== 'logo') {
+                        context.fillStyle = '#ffffff';
+                        context.fillRect(0, 0, canvas.width, canvas.height);
+                    }
                     context.drawImage(image, 0, 0, canvas.width, canvas.height);
-                    resolve(canvas.toDataURL('image/jpeg', 0.78));
+                    var result = kind === 'logo' ? canvas.toDataURL('image/webp', 0.9) : canvas.toDataURL('image/jpeg', 0.78);
+                    if (!result || result === 'data:,') return reject(new Error('Gambar tidak dapat dikompres'));
+                    resolve(result);
                 };
                 image.src = reader.result;
             };
@@ -310,6 +549,12 @@
             preview.style.backgroundImage = '';
             preview.innerHTML = '<span>Belum ada foto dipilih</span>';
         }
+        var logoPreview = overlay.querySelector('#xpc-logo-preview');
+        if (settings.logo) {
+            logoPreview.innerHTML = '<img src="' + settings.logo + '" alt="Preview logo"><span>' + escapeText(selectedLogoName || 'Logo tersimpan') + '</span>';
+        } else {
+            logoPreview.innerHTML = '<span>Belum ada logo dipilih</span>';
+        }
     }
 
     function escapeText(value) {
@@ -320,8 +565,9 @@
 
     function openSettings() {
         createSettingsPanel();
-        settingsSnapshot = { accent: settings.accent, gradient: settings.gradient, wallpaper: settings.wallpaper };
+        settingsSnapshot = cloneSettings();
         selectedFileName = '';
+        selectedLogoName = '';
         var overlay = document.getElementById('xpc-theme-overlay');
         syncControls();
         overlay.classList.add('xpc-open');
@@ -333,7 +579,12 @@
         var overlay = document.getElementById('xpc-theme-overlay');
         if (!overlay) return;
         if (settingsSnapshot) {
-            settings = { accent: settingsSnapshot.accent, gradient: settingsSnapshot.gradient, wallpaper: settingsSnapshot.wallpaper };
+            settings = {
+                accent: settingsSnapshot.accent,
+                gradient: settingsSnapshot.gradient,
+                wallpaper: settingsSnapshot.wallpaper,
+                logo: settingsSnapshot.logo
+            };
             applySettings();
             syncControls();
         }
@@ -349,7 +600,7 @@
         if (!menu || menu.querySelector('.xpc-theme-menu-item')) return;
         var item = document.createElement('li');
         item.className = 'xpc-theme-menu-item';
-        item.innerHTML = '<a href="#xpc-comic-theme" aria-label="Pengaturan background dan tema"><i class="fa fa-picture-o" aria-hidden="true"></i><span>Background &amp; Theme</span><small>FOTO, WARNA & GRADASI</small></a>';
+        item.innerHTML = '<a href="#xpc-comic-theme" aria-label="Pengaturan background dan tema"><i class="fa fa-picture-o" aria-hidden="true"></i><span>Background &amp; Theme</span><small>FOTO, LOGO & WARNA</small></a>';
         item.addEventListener('click', function (event) {
             event.preventDefault();
             openSettings();
@@ -359,8 +610,10 @@
     }
 
     function refresh() {
+        applySettings();
         addAdminMenu();
         markServerWidgets();
+        if (!document.body.classList.contains('skin-blue')) applyBrandLogo();
     }
 
     function startObserver() {
