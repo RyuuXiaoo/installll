@@ -2315,3 +2315,101 @@ body:not(.skin-blue).xpc-files-page #app .xpc-file-list-panel input[type="checkb
         box-shadow: 3px 3px 0 #101b2a !important;
     }
 }
+
+
+/* XS-PEDIA COMIC FILE CARDS — v1.4.8
+   Target only repeated file/folder rows and their immediate list container.
+   No server menu, navbar, breadcrumb, or application layout changes. */
+body.xpc-files-page #app .xpc-file-row,
+body.xpc-files-page #app [class*="file_row"],
+body.xpc-files-page #app [class*="file-row"],
+body.xpc-files-page #app [class*="fileRow"] {
+    box-sizing: border-box !important;
+    min-height: 64px !important;
+    margin: 0 0 10px !important;
+    padding: 5px 9px !important;
+    color: #17283d !important;
+    background-color: #fffdf4 !important;
+    background-image:
+        radial-gradient(circle, rgba(39, 91, 145, .19) 1.35px, transparent 1.7px),
+        linear-gradient(135deg, rgba(255,255,255,.98), rgba(231,244,255,.96)) !important;
+    background-size: 16px 16px, auto !important;
+    border: 3px solid #111c2b !important;
+    border-radius: 15px !important;
+    box-shadow: 4px 4px 0 #111c2b !important;
+    opacity: 1 !important;
+    transition: transform .15s ease, box-shadow .15s ease !important;
+}
+body.xpc-files-page #app .xpc-file-row:hover,
+body.xpc-files-page #app [class*="file_row"]:hover,
+body.xpc-files-page #app [class*="file-row"]:hover,
+body.xpc-files-page #app [class*="fileRow"]:hover {
+    background-color: #fff4cf !important;
+    background-image:
+        radial-gradient(circle, rgba(39, 91, 145, .2) 1.35px, transparent 1.7px),
+        linear-gradient(135deg, #fffdf4, #fff0c7) !important;
+    transform: translate(-1px, -1px) !important;
+    box-shadow: 5px 5px 0 #111c2b !important;
+}
+body.xpc-files-page #app .xpc-file-row:last-child,
+body.xpc-files-page #app [class*="file_row"]:last-child,
+body.xpc-files-page #app [class*="file-row"]:last-child,
+body.xpc-files-page #app [class*="fileRow"]:last-child {
+    margin-bottom: 0 !important;
+}
+
+/* One large comic frame around the complete repeated list. */
+body.xpc-files-page #app .xpc-file-list-panel,
+body.xpc-files-page #app div:has(> .xpc-file-row + .xpc-file-row),
+body.xpc-files-page #app div:has(> [class*="file_row"] + [class*="file_row"]),
+body.xpc-files-page #app div:has(> [class*="file-row"] + [class*="file-row"]),
+body.xpc-files-page #app div:has(> [class*="fileRow"] + [class*="fileRow"]) {
+    box-sizing: border-box !important;
+    display: flow-root !important;
+    padding: 14px !important;
+    margin: 12px 0 22px !important;
+    background-color: rgba(244, 249, 255, .97) !important;
+    background-image:
+        radial-gradient(circle, rgba(36, 91, 148, .2) 1.5px, transparent 1.9px),
+        linear-gradient(145deg, rgba(255,255,255,.94), rgba(222,237,255,.9)) !important;
+    background-size: 18px 18px, auto !important;
+    border: 4px solid #111c2b !important;
+    border-radius: 22px !important;
+    box-shadow: 7px 7px 0 #111c2b, 0 10px 22px rgba(8,20,36,.2) !important;
+}
+body.xpc-files-page #app .xpc-file-row *,
+body.xpc-files-page #app [class*="file_row"] *,
+body.xpc-files-page #app [class*="file-row"] *,
+body.xpc-files-page #app [class*="fileRow"] * {
+    font-weight: 850 !important;
+    text-shadow: none !important;
+}
+body.xpc-files-page #app .xpc-file-row [class*="details"],
+body.xpc-files-page #app [class*="file_row"] [class*="details"],
+body.xpc-files-page #app [class*="file-row"] [class*="details"],
+body.xpc-files-page #app [class*="fileRow"] [class*="details"] {
+    color: #17283d !important;
+    opacity: 1 !important;
+}
+@media (max-width: 640px) {
+    body.xpc-files-page #app .xpc-file-list-panel,
+    body.xpc-files-page #app div:has(> .xpc-file-row + .xpc-file-row),
+    body.xpc-files-page #app div:has(> [class*="file_row"] + [class*="file_row"]),
+    body.xpc-files-page #app div:has(> [class*="file-row"] + [class*="file-row"]),
+    body.xpc-files-page #app div:has(> [class*="fileRow"] + [class*="fileRow"]) {
+        padding: 10px !important;
+        border-width: 3px !important;
+        border-radius: 18px !important;
+        box-shadow: 5px 5px 0 #111c2b !important;
+    }
+    body.xpc-files-page #app .xpc-file-row,
+    body.xpc-files-page #app [class*="file_row"],
+    body.xpc-files-page #app [class*="file-row"],
+    body.xpc-files-page #app [class*="fileRow"] {
+        min-height: 59px !important;
+        margin-bottom: 9px !important;
+        border-width: 2px !important;
+        border-radius: 12px !important;
+        box-shadow: 3px 3px 0 #111c2b !important;
+    }
+}
