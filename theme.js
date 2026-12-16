@@ -6,8 +6,8 @@
 (function () {
     'use strict';
 
-    if (window.__XSPediaComicThemeV146) return;
-    window.__XSPediaComicThemeV146 = true;
+    if (window.__XSPediaComicThemeV144) return;
+    window.__XSPediaComicThemeV144 = true;
 
     var STORAGE_KEY = 'xspedia-comic-theme-settings-v1';
     var PALETTE = {
@@ -183,14 +183,14 @@
 
     function findServerNavigation() {
         var root = document.getElementById('app') || document;
-        var candidates = root.querySelectorAll('nav, [role="navigation"], ul, div');
+        var candidates = root.querySelectorAll('nav, [role="navigation"], ul');
         var best = null;
         var bestHits = 0;
         var bestSize = Infinity;
         Array.prototype.forEach.call(candidates, function (container) {
             if (container.id === 'xpc-server-menu-root' || container.closest('#xpc-server-menu-root')) return;
             var hits = routeLinks(container).length;
-            if (container === root || hits < 4) return;
+            if (hits < 5) return;
             var size = container.querySelectorAll('*').length;
             if (hits > bestHits || (hits === bestHits && size < bestSize)) {
                 best = container;
@@ -528,30 +528,23 @@
         var root = document.getElementById('app');
         if (!root) return;
 
-        var rowSelector = '[class*="file_row"], [class*="file-row"]';
-        var rows = root.querySelectorAll(rowSelector);
-        var fileListPanels = [];
+        var rows = root.querySelectorAll('[class*="file_row"], [class*="file-row"]');
+        var fileListParents = [];
         Array.prototype.forEach.call(rows, function (row) {
             row.classList.add('xpc-file-row');
             var details = row.querySelector('[class*="details"]');
             if (details) details.classList.add('xpc-file-details');
-
-            // The File Manager DOM can wrap each row in one or more layout divs.
-            // Walk upward to the nearest existing ancestor that contains at least
-            // two file rows; this is the full list frame (not the breadcrumb or
-            // action toolbar). Do not insert wrappers into React-managed markup.
-            var listPanel = row.parentElement;
-            for (var depth = 0; listPanel && listPanel !== root && depth < 7; depth++) {
-                var containedRows = listPanel.querySelectorAll(rowSelector);
-                if (containedRows.length >= 2) {
-                    if (fileListPanels.indexOf(listPanel) === -1) {
-                        fileListPanels.push(listPanel);
-                        listPanel.classList.add('xpc-file-list-panel');
-                    }
-                    break;
-                }
-                listPanel = listPanel.parentElement;
+            // The parent containing the repeated file rows is the full list area.
+            // Mark that existing React node instead of inserting a wrapper (which
+            // could disturb React's DOM reconciliation).
+            var listParent = row.parentElement;
+            if (listParent && fileListParents.indexOf(listParent) === -1) {
+                fileListParents.push(listParent);
             }
+        });
+        fileListParents.forEach(function (parent) {
+            var directRows = parent.querySelectorAll(':scope > [class*="file_row"], :scope > [class*="file-row"]');
+            if (directRows.length >= 2) parent.classList.add('xpc-file-list-panel');
         });
 
         // Breadcrumbs contain the fixed "home / container" trail in Pterodactyl.
