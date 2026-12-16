@@ -6,8 +6,8 @@
 (function () {
     'use strict';
 
-    if (window.__XSPediaComicThemeV142) return;
-    window.__XSPediaComicThemeV142 = true;
+    if (window.__XSPediaComicThemeV144) return;
+    window.__XSPediaComicThemeV144 = true;
 
     var STORAGE_KEY = 'xspedia-comic-theme-settings-v1';
     var PALETTE = {
@@ -520,6 +520,36 @@
         });
     }
 
+    // Pterodactyl 1.x renders file rows using CSS-module names such as
+    // "style_file_row__abc123". Mark those exact rows so the comic card CSS
+    // does not have to guess at generic flex containers or alter toolbar layout.
+    function markFileManagerElements() {
+        if (!isFilesPage() || document.body.classList.contains('skin-blue')) return;
+        var root = document.getElementById('app');
+        if (!root) return;
+
+        var rows = root.querySelectorAll('[class*="file_row"], [class*="file-row"]');
+        Array.prototype.forEach.call(rows, function (row) {
+            row.classList.add('xpc-file-row');
+            var details = row.querySelector('[class*="details"]');
+            if (details) details.classList.add('xpc-file-details');
+        });
+
+        // Breadcrumbs contain the fixed "home / container" trail in Pterodactyl.
+        // Give only that breadcrumb strip a light paper surface for contrast on wallpapers.
+        Array.prototype.forEach.call(root.querySelectorAll('a'), function (link) {
+            if ((link.textContent || '').replace(/\s+/g, ' ').trim().toLowerCase() !== 'container') return;
+            var parent = link.parentElement;
+            if (!parent || !/\bhome\b/i.test(parent.textContent || '') || !parent.querySelector('span')) return;
+            parent.classList.add('xpc-file-breadcrumb');
+        });
+
+        // Action area is a CSS-module class in the stock FileManagerContainer.
+        Array.prototype.forEach.call(root.querySelectorAll('[class*="manager_actions"]'), function (node) {
+            node.classList.add('xpc-file-actions');
+        });
+    }
+
     function markServerWidgets() {
         var onServerPage = isServerPage();
         document.body.classList.toggle('xpc-server-page', onServerPage && !document.body.classList.contains('skin-blue'));
@@ -820,6 +850,8 @@
         markServerWidgets();
         if (!isServerPage()) removeServerMenu();
         markClientTopbar();
+        fixFileManagerControls();
+        markFileManagerElements();
         fixButtonContrast();
         if (!document.body.classList.contains('skin-blue')) applyBrandLogo();
     }

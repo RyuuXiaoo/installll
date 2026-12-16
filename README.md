@@ -1,4 +1,4 @@
-# XS-Pedia Comic Theme for Pterodactyl — v1.4.2
+# XS-Pedia Comic Theme for Pterodactyl — v1.4.4
 
 Tema Pterodactyl bergaya komik dengan warna biru sebagai default, 7 pilihan warna, opsi gradasi, menu server ringkas di pojok kiri, background foto untuk halaman login/daftar server/halaman server, dan logo login yang dapat diganti.
 
@@ -39,7 +39,14 @@ PANEL_DIR=/path/ke/pterodactyl bash <(curl -fsSL https://raw.githubusercontent.c
 
 Jalankan sebagai user yang memiliki izin menulis ke folder panel (umumnya `root`). Installer membutuhkan `curl`, PHP CLI, dan Python 3.
 
-## Fitur v1.4.2
+## Fitur v1.4.4
+
+### Perbaikan v1.4.4
+
+- Selector file manager disesuaikan dengan class CSS module asli Pterodactyl (`file_row`), sehingga tiap file/folder tampil sebagai kartu komik terpisah.
+- Nama file, metadata, breadcrumb, dan kontrol dibuat lebih tebal serta memiliki kontras lebih tinggi di atas custom wallpaper.
+- Breadcrumb dan action bar dibuat sebagai panel terang agar tetap terbaca tanpa menghapus atau mengganti custom background.
+- Navbar client diperkuat dengan outline, pola titik, dan warna teks yang lebih jelas.
 
 ### Navigasi server
 
@@ -86,7 +93,7 @@ Foto, logo, dan warna disimpan pada `localStorage` browser admin yang melakukan 
 
 ## Update dari versi sebelumnya
 
-Upload dan replace file repository dengan isi ZIP versi 1.4.2, lalu jalankan kembali perintah Raw install. Installer mengganti asset tema dan cache version menjadi `1.4.2`. Backup awal versi yang terpasang tetap dipertahankan.
+Upload dan replace file repository dengan isi ZIP versi 1.4.4, lalu jalankan kembali perintah Raw install. Installer mengganti asset tema dan cache version menjadi `1.4.4`. Backup awal versi yang terpasang tetap dipertahankan.
 
 ## Uninstall
 
