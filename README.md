@@ -1,4 +1,4 @@
-# XS-Pedia Comic Theme for Pterodactyl — v1.3.0
+# XS-Pedia Comic Theme for Pterodactyl — v1.4.0
 
 Tema Pterodactyl bergaya komik dengan warna biru sebagai default, 7 pilihan warna, opsi gradasi, menu server ringkas di pojok kiri, background foto untuk halaman login/daftar server/halaman server, dan logo login yang dapat diganti.
 
@@ -39,20 +39,27 @@ PANEL_DIR=/path/ke/pterodactyl bash <(curl -fsSL https://raw.githubusercontent.c
 
 Jalankan sebagai user yang memiliki izin menulis ke folder panel (umumnya `root`). Installer membutuhkan `curl`, PHP CLI, dan Python 3.
 
-## Fitur v1.3.0
+## Fitur v1.4.0
 
-### Menu server yang ringkas
+### Navigasi server
 
-- Tab Console, Files, Databases, Schedules, Users, Backups, Network, Startup, Settings, dan Activity dikumpulkan dalam satu menu dropdown kecil di pojok kiri atas area server.
-- Tidak perlu menggeser tab secara horizontal.
-- Menu memakai anchor asli Pterodactyl saat navigasi agar React Router tetap menangani perpindahan halaman.
-- Menu ditutup setelah item dipilih, saat klik di luar menu, atau tombol Escape.
+- Tab Console, Files, Databases, Schedules, Users, Backups, Network, Startup, Settings, dan Activity tampil sebagai tombol bergaya menu admin.
+- Tombol dibungkus ke baris baru, sehingga tidak perlu digeser ke samping.
+- Halaman yang sedang dibuka memakai warna aksen yang dipilih.
 
 ### File manager dan upload
 
 - Tema hanya menata tampilan tombol **Upload** bawaan Pterodactyl dan memastikan kontrol itu terlihat pada route Files.
 - Handler upload, input file tersembunyi, API signed-upload URL, izin file, dan proses upload asli Pterodactyl tidak diganti atau ditulis ulang.
 - Skrip navigasi tidak lagi menerapkan layout flex/overflow ke parent besar yang berpotensi mencakup toolbar File Manager.
+
+### Perubahan v1.4.0
+
+- Kartu server di daftar server dibuat lebih kecil dengan outline dan pola titik komik.
+- Jika logo sudah diset di Admin → Background & Theme, maskot Pterodactyl bawaan di halaman login disembunyikan.
+- Navbar atas (logo, pencarian, daftar server, akun) memakai gaya komik.
+- Area console diberi jarak dari tepi layar.
+- Sidebar admin tidak lagi memakai smooth-scroll sehingga scroll terasa lebih ringan.
 
 ### Background dan logo
 
@@ -78,7 +85,7 @@ Foto, logo, dan warna disimpan pada `localStorage` browser admin yang melakukan 
 
 ## Update dari versi sebelumnya
 
-Upload dan replace file repository dengan isi ZIP versi 1.3.0, lalu jalankan kembali perintah Raw install. Installer mengganti asset tema dan cache version menjadi `1.3.0`. Backup awal versi yang terpasang tetap dipertahankan.
+Upload dan replace file repository dengan isi ZIP versi 1.4.0, lalu jalankan kembali perintah Raw install. Installer mengganti asset tema dan cache version menjadi `1.4.0`. Backup awal versi yang terpasang tetap dipertahankan.
 
 ## Uninstall
 

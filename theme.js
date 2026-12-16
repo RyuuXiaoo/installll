@@ -6,8 +6,8 @@
 (function () {
     'use strict';
 
-    if (window.__XSPediaComicThemeV130) return;
-    window.__XSPediaComicThemeV130 = true;
+    if (window.__XSPediaComicThemeV140) return;
+    window.__XSPediaComicThemeV140 = true;
 
     var STORAGE_KEY = 'xspedia-comic-theme-settings-v1';
     var PALETTE = {
@@ -19,16 +19,12 @@
         pink:   { label: 'Pink',   color: '#db2777', dark: '#9d174d', soft: '#fce7f3', end: '#f9a8d4' },
         cyan:   { label: 'Cyan',   color: '#0891b2', dark: '#0e7490', soft: '#cffafe', end: '#67e8f9' }
     };
-    var ROUTE_NAMES = ['console', 'files', 'databases', 'schedules', 'users', 'backups', 'network', 'startup', 'settings', 'activity'];
     var ROUTE_PATTERN = /\/server\/[^/]+\/(console|files|databases|schedules|users|backups|network|startup|settings|activity)(?:\/|$|[?#])/i;
     var settings = { accent: 'blue', gradient: true, wallpaper: '', logo: '' };
     var selectedFileName = '';
     var selectedLogoName = '';
     var settingsSnapshot = null;
     var observer = null;
-    var navMenu = null;
-    var navOriginal = null;
-    var navSignature = '';
     var originalFaviconHref = null;
 
     function loadSettings() {
@@ -112,6 +108,9 @@
 
     function applyBrandLogo() {
         var oldLogo = document.querySelector('.xpc-login-brand');
+        // A custom logo replaces Pterodactyl's built-in mascot (hidden through CSS).
+        var customLogo = isLoginPage() && Boolean(settings.logo) && !document.body.classList.contains('skin-blue');
+        document.body.classList.toggle('xpc-custom-login-logo', customLogo);
         if (!isLoginPage() || !settings.logo || document.body.classList.contains('skin-blue')) {
             if (oldLogo) oldLogo.remove();
             return;
@@ -152,7 +151,7 @@
                 }
             }
             var target = (card || form).getBoundingClientRect();
-            var top = card ? target.top + window.pageYOffset + 10 : target.top + window.pageYOffset - 104;
+            var top = card ? target.top + window.pageYOffset + 22 : target.top + window.pageYOffset - 104;
             brand.style.top = Math.max(8, top) + 'px';
             brand.style.left = (target.left + window.pageXOffset + target.width / 2) + 'px';
         } else {
@@ -201,115 +200,54 @@
         return best;
     }
 
-    function routeLabel(link) {
-        var label = (link.innerText || link.textContent || '').replace(/\s+/g, ' ').trim();
-        if (!label) label = link.getAttribute('aria-label') || link.getAttribute('title') || '';
-        if (!label) {
-            try { label = new URL(link.href).pathname.split('/').pop(); } catch (ignore) { label = 'Menu'; }
-        }
-        return label;
-    }
-
-    function createServerMenu() {
-        if (navMenu) return navMenu;
-        navMenu = document.createElement('div');
-        navMenu.id = 'xpc-server-menu-root';
-        navMenu.className = 'xpc-server-menu-root';
-        navMenu.innerHTML = [
-            '<button type="button" class="xpc-server-menu-trigger" id="xpc-server-menu-trigger" aria-expanded="false" aria-controls="xpc-server-menu-list">',
-            '  <span class="xpc-server-menu-trigger-icon" aria-hidden="true">☰</span>',
-            '  <span class="xpc-server-menu-trigger-copy"><strong>MENU SERVER</strong><small id="xpc-server-menu-current">Console</small></span>',
-            '  <span class="xpc-server-menu-chevron" aria-hidden="true">⌄</span>',
-            '</button>',
-            '<div class="xpc-server-menu-list" id="xpc-server-menu-list" role="menu" aria-label="Menu server" hidden></div>'
-        ].join('');
-        document.body.appendChild(navMenu);
-
-        var trigger = navMenu.querySelector('#xpc-server-menu-trigger');
-        trigger.addEventListener('click', function () {
-            var open = navMenu.classList.toggle('is-open');
-            trigger.setAttribute('aria-expanded', open ? 'true' : 'false');
-            navMenu.querySelector('#xpc-server-menu-list').hidden = !open;
-        });
-        navMenu.addEventListener('click', function (event) {
-            if (event.target === navMenu.querySelector('#xpc-server-menu-list')) return;
-            if (event.target.closest('.xpc-server-menu-item')) {
-                navMenu.classList.remove('is-open');
-                trigger.setAttribute('aria-expanded', 'false');
-                navMenu.querySelector('#xpc-server-menu-list').hidden = true;
-            }
-        });
-        document.addEventListener('click', function (event) {
-            if (!navMenu || navMenu.contains(event.target)) return;
-            navMenu.classList.remove('is-open');
-            trigger.setAttribute('aria-expanded', 'false');
-            navMenu.querySelector('#xpc-server-menu-list').hidden = true;
-        });
-        document.addEventListener('keydown', function (event) {
-            if (event.key !== 'Escape' || !navMenu) return;
-            navMenu.classList.remove('is-open');
-            trigger.setAttribute('aria-expanded', 'false');
-            navMenu.querySelector('#xpc-server-menu-list').hidden = true;
-        });
-        return navMenu;
-    }
-
-    function renderServerMenu(nativeNav) {
-        var root = createServerMenu();
-        var list = root.querySelector('#xpc-server-menu-list');
-        var links = routeLinks(nativeNav);
-        var signature = links.map(function (link) { return link.href + '|' + routeLabel(link); }).join('||') + '::' + window.location.pathname;
-        if (signature === navSignature && list.children.length === links.length) return;
-        navSignature = signature;
-        list.innerHTML = '';
-        var currentLabel = 'Menu server';
-
-        links.forEach(function (original) {
-            var label = routeLabel(original);
-            var item = document.createElement('a');
-            item.className = 'xpc-server-menu-item';
-            item.href = original.href;
-            item.setAttribute('role', 'menuitem');
-            item.textContent = label;
-            var originalPath = '';
-            try { originalPath = new URL(original.href, window.location.origin).pathname.replace(/\/$/, ''); } catch (ignore) { /* no-op */ }
-            if (originalPath === window.location.pathname.replace(/\/$/, '')) {
-                item.classList.add('is-active');
-                item.setAttribute('aria-current', 'page');
-                currentLabel = label;
-            }
-            item.addEventListener('click', function (event) {
-                event.preventDefault();
-                // Invoke the real React-owned anchor so its original router handler remains intact.
-                original.click();
-            });
-            list.appendChild(item);
-        });
-        root.querySelector('#xpc-server-menu-current').textContent = currentLabel;
-    }
-
     function markServerNavigation() {
-        if (!isServerPage()) {
-            if (navMenu) navMenu.remove();
-            navMenu = null;
-            navOriginal = null;
-            navSignature = '';
-            return;
-        }
+        if (!isServerPage()) return;
         var nativeNav = findServerNavigation();
         if (!nativeNav) return;
-        if (!nativeNav.classList.contains('xpc-server-nav-original')) {
-            var rect = nativeNav.getBoundingClientRect();
-            var root = createServerMenu();
-            var top = Math.max(8, Math.min(rect.top || 78, Math.max(8, window.innerHeight - 66)));
-            var left = Math.max(8, rect.left || 10);
-            root.style.top = top + 'px';
-            root.style.left = left + 'px';
-            nativeNav.classList.add('xpc-server-nav-original');
+
+        // Keep Pterodactyl's own router links (no duplicate menu). They are only styled
+        // as admin-style buttons that wrap onto new rows instead of scrolling sideways.
+        nativeNav.classList.add('xpc-server-nav');
+        if (!nativeNav.__xpcScrollFreed) {
+            freeScrollAncestors(nativeNav);
+            nativeNav.__xpcScrollFreed = true;
         }
-        nativeNav.setAttribute('aria-label', 'Navigasi server asli');
-        navOriginal = nativeNav;
-        renderServerMenu(nativeNav);
+
+        var match = window.location.pathname.match(ROUTE_PATTERN);
+        var currentRoute = match ? match[1].toLowerCase() : 'console';
+        routeLinks(nativeNav).forEach(function (link) {
+            var linkMatch = (link.getAttribute('href') || '').match(ROUTE_PATTERN);
+            var isActive = Boolean(linkMatch) && linkMatch[1].toLowerCase() === currentRoute;
+            link.classList.add('xpc-server-nav-link');
+            link.classList.toggle('xpc-server-nav-active', isActive);
+        });
+    }
+
+    // Wrappers that scroll sideways around the nav would keep the tabs in a single row.
+    function freeScrollAncestors(element) {
+        var node = element.parentElement;
+        for (var depth = 0; node && node !== document.body && node.id !== 'app' && depth < 4; depth++, node = node.parentElement) {
+            var overflowX = window.getComputedStyle(node).overflowX;
+            if (overflowX === 'auto' || overflowX === 'scroll') node.classList.add('xpc-nav-scroll-free');
+        }
+    }
+
+    // Find the full-width client top bar (logo, search, server list, account) and give it comic styling.
+    function markClientTopbar() {
+        var app = document.getElementById('app');
+        if (!app || document.body.classList.contains('skin-blue')) return;
+        var brand = app.querySelector('.font-header') || app.querySelector('a[href="/"]');
+        if (!brand) return;
+        var bar = null;
+        var node = brand;
+        for (var depth = 0; node && node !== app && depth < 7; depth++, node = node.parentElement) {
+            var rect = node.getBoundingClientRect();
+            var fullWidth = rect.width >= window.innerWidth * 0.9;
+            var barHeight = rect.height >= 30 && rect.height <= 120;
+            if (fullWidth && barHeight) bar = node;
+            else if (bar) break;
+        }
+        if (bar) bar.classList.add('xpc-comic-topbar');
     }
 
     function fixFileManagerControls() {
@@ -613,6 +551,7 @@
         applySettings();
         addAdminMenu();
         markServerWidgets();
+        markClientTopbar();
         if (!document.body.classList.contains('skin-blue')) applyBrandLogo();
     }
 
